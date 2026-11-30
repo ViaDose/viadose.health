@@ -54,7 +54,8 @@ hero:
     text: "ViaPuck"
   caption: "Concept illustration."
   notification:
-    intro: "Example notification:"                                 # Read by screen readers only.
+    label: "ViaDose app"                                           # The small label above the example notification.
+    intro: "Example notification from the ViaDose app:"            # Read by screen readers only.
     app: "ViaDose"
     when: "now"
     text: "Dose check needed · Bottle 07"
@@ -68,7 +69,7 @@ how:
       text: "It attaches under a standard pharmacy pill bottle. A short setup in the app gets it ready for your bottle."
     - title: "It senses when a dose leaves."
       text: "The ViaPuck senses the change in weight when a dose is removed. There are no buttons to press."
-    - title: "The people you choose are told."
+    - title: "The app tells the people you choose."
       text: "If a scheduled dose does not leave the bottle, the ViaDose app tells the family members or support staff you choose, so they can check in."
   packaging_label: "What it works with"                            # Read by screen readers only.
   packaging:                                                       # The first line is styled as "works today", the rest as "later".
@@ -76,14 +77,21 @@ how:
       text: "Standard pharmacy pill bottles."
     - tag: "In development"
       text: "Blister cards and pill organizers."
-  app_card:
-    intro: "Example app screen:"                                   # Read by screen readers only.
-    label: "Example app screen with sample data."
+  app_card:                                                        # The example phone screen beside the steps.
+    heading: "The ViaDose app"
+    alt: "Example screen from the ViaDose app, with sample data. Bottle 07. Today: morning dose left the bottle at 7:58 AM. ViaPuck connected, synced 2 minutes ago."   # Describes the picture for people who cannot see it. Keep it in step with the lines below.
+    label: "Example screen with sample data. The app is in development."
     app: "ViaDose"
     bottle: "Bottle 07"
     kicker: "Today"
     event: "Morning dose left the bottle"
     time: "7:58 AM"
+    status: "ViaPuck connected"
+    status_detail: "Synced 2 minutes ago"
+    tabs:
+      - "Home"
+      - "History"
+      - "Bottle"
 
 privacy:
   heading: "Privacy"
@@ -104,7 +112,7 @@ about:
   today_label: "Today"
   today:
     - "A working ViaPuck prototype, tested on the bench"
-    - "An early version of the app"
+    - "An early version of the ViaDose app"
   next_label: "What's next"
   next:
     - "First pilots (planned)"

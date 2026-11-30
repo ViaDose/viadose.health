@@ -80,11 +80,14 @@
       </div>
       <figure class="hero-art">
         <div class="art-stage">
-          <div class="notice-chip">
-            <img class="chip-icon" src="icon-192.png" alt="" width="36" height="36">
-            <div>
-              <p class="chip-meta"><span class="visually-hidden">{{ c.hero.notification.intro | escape }} </span>{{ c.hero.notification.app | escape }} · {{ c.hero.notification.when | escape }}</p>
-              <p class="chip-text">{{ c.hero.notification.text | escape }}</p>
+          <div class="notice">
+            <p class="notice-label" aria-hidden="true">{{ c.hero.notification.label | escape }}</p>
+            <div class="notice-chip">
+              <img class="chip-icon" src="icon-192.png" alt="" width="36" height="36">
+              <div>
+                <p class="chip-meta"><span class="visually-hidden">{{ c.hero.notification.intro | escape }} </span>{{ c.hero.notification.app | escape }} · {{ c.hero.notification.when | escape }}</p>
+                <p class="chip-text">{{ c.hero.notification.text | escape }}</p>
+              </div>
             </div>
           </div>
           <div class="art-frame">
@@ -122,16 +125,28 @@
           </ul>
         </div>
         <figure class="app-figure">
-          <div class="app-screen">
-            <div class="app-top">
-              <img src="icon-192.png" alt="" width="28" height="28">
-              <span class="app-name"><span class="visually-hidden">{{ c.how.app_card.intro | escape }} </span>{{ c.how.app_card.app | escape }}</span>
-              <span class="app-bottle">{{ c.how.app_card.bottle | escape }}</span>
-            </div>
-            <div class="app-event">
-              <p class="app-kicker">{{ c.how.app_card.kicker | escape }}</p>
-              <p class="app-title">{{ c.how.app_card.event | escape }}</p>
-              <p class="app-time">{{ c.how.app_card.time | escape }}</p>
+          <h3 class="eyebrow">{{ c.how.app_card.heading | escape }}</h3>
+          <div class="phone" role="img" aria-label="{{ c.how.app_card.alt | escape }}">
+            <div class="phone-screen">
+              <div class="app-top">
+                <img src="icon-192.png" alt="" width="28" height="28">
+                <span class="app-name">{{ c.how.app_card.app | escape }}</span>
+                <span class="app-bottle">{{ c.how.app_card.bottle | escape }}</span>
+              </div>
+              <div class="app-event">
+                <p class="app-kicker">{{ c.how.app_card.kicker | escape }}</p>
+                <p class="app-title">{{ c.how.app_card.event | escape }}</p>
+                <p class="app-time">{{ c.how.app_card.time | escape }}</p>
+              </div>
+              <div class="app-status">
+                <span class="app-status-dot"></span>
+                <p><span class="app-status-title">{{ c.how.app_card.status | escape }}</span> {{ c.how.app_card.status_detail | escape }}</p>
+              </div>
+              <div class="app-tabs">
+                {%- for tab in c.how.app_card.tabs %}
+                <span{% if forloop.first %} class="is-active"{% endif %}>{{ tab | escape }}</span>
+                {%- endfor %}
+              </div>
             </div>
           </div>
           <figcaption>{{ c.how.app_card.label | escape }}</figcaption>
