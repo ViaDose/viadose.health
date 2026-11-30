@@ -1,0 +1,156 @@
+# =============================================================================
+# ViaDose website: every word and picture on viadose.health comes from this file.
+# Edit the text between the quotes, save, commit, and the page rebuilds itself.
+#
+# HOW TO EDIT
+#   - Change only what is inside "double quotes". Keep the quotes and the indentation.
+#   - To use a double quote inside a line, write \" instead.
+#   - show: true / show: false switches a line on or off.
+#   - Pictures: put the file in assets/img/ and change the path here.
+#
+# HOUSE RULES (so later edits stay consistent)
+#   1. Say a dose "left the bottle" or "was removed": the ViaPuck senses the bottle.
+#   2. Say "the ViaDose app", without naming phone platforms or stores.
+#   3. Every statement about the product must be true of what is built today.
+#   4. No claims about accuracy, health outcomes, regulation, certification or price.
+#   5. One statistic only, in its source's own words, with the footnote.
+#   6. Keep the status line ("In development...") and the device notice as they are.
+#   7. People first, plain language: "people who take medications", "family members",
+#      "support staff".
+#   8. Name another organization or person only with their written permission.
+# =============================================================================
+
+meta:
+  title: "ViaDose | Making sure every dose counts"                 # Shown in the browser tab and in search results.
+  description: "ViaDose is developing the ViaPuck, a small sensor that sits under a standard pharmacy pill bottle. When a scheduled dose has not left the bottle, the ViaDose app tells the people you choose. In development in Troy, New York."   # Shown under the title in search results.
+  url: "https://viadose.github.io/viadose.health/"                 # The site's address, with the final slash. Change to "https://viadose.health/" when the domain is connected.
+  noindex: true                                                    # true = hidden from search engines. Set to false when the domain is connected.
+  social_image: "assets/img/og-v1.png"                             # The picture shown when the link is shared.
+  social_image_alt: "The ViaDose logo and the words: Making sure every dose counts."
+  founding_date: "2026-07"                                         # Year and month, for search engines.
+
+contact:
+  email: "ammar@viadose.health"
+  subject: "ViaDose website inquiry"                               # Pre-filled subject line of the email. Letters, digits and spaces only.
+
+header:
+  home_label: "ViaDose home"                                       # Read aloud by screen readers for the logo link.
+  nav_how: "How it works"
+  nav_privacy: "Privacy"
+  nav_about: "About"
+  button: "Get in touch"
+
+hero:
+  eyebrow: "For people who take medications, their families and support staff"
+  title: "Making sure <em>every</em> dose counts."                 # <em>...</em> sets one word in italics.
+  lead: "ViaDose is developing the ViaPuck: a small sensor that sits under a standard pharmacy pill bottle and senses when a dose leaves it. If a scheduled dose does not leave the bottle, the ViaDose app tells the people you choose."
+  button_primary: "Get in touch"
+  button_secondary: "How it works"
+  status: "In development. Not available for sale."                # See house rule 6.
+  image: "assets/img/viapuck-illustration.svg"                     # Swap for a photo here, for example "assets/img/viapuck-photo.jpg".
+  image_alt: "A pill bottle standing on the ViaPuck sensor."       # Describes the picture for people who cannot see it.
+  image_label:
+    show: true                                                     # Turn off when a photo replaces the illustration.
+    text: "ViaPuck"
+  caption: "Concept illustration."
+  notification:
+    intro: "Example notification:"                                 # Read by screen readers only.
+    app: "ViaDose"
+    when: "now"
+    text: "Dose check needed · Bottle 07"
+
+how:
+  heading: "How it works"
+  lead: "Once a prescription leaves the pharmacy, it can be hard for the people who help to know whether a dose left the bottle. Among new prescriptions that are filled, about half are taken incorrectly, particularly with regard to timing, dosage, frequency and duration."   # The second sentence is the one statistic. Keep it in its source's words.
+  footnote_label: "Footnote 1"
+  steps:
+    - title: "Attach the ViaPuck."
+      text: "It attaches under a standard pharmacy pill bottle. A short setup in the app gets it ready for your bottle."
+    - title: "It senses when a dose leaves."
+      text: "The ViaPuck senses the change in weight when a dose is removed. There are no buttons to press."
+    - title: "The people you choose are told."
+      text: "If a scheduled dose does not leave the bottle, the ViaDose app tells the family members or support staff you choose, so they can check in."
+  packaging_label: "What it works with"                            # Read by screen readers only.
+  packaging:                                                       # The first line is styled as "works today", the rest as "later".
+    - tag: "Today"
+      text: "Standard pharmacy pill bottles."
+    - tag: "In development"
+      text: "Blister cards and pill organizers."
+  app_card:
+    intro: "Example app screen:"                                   # Read by screen readers only.
+    label: "Example app screen with sample data."
+    app: "ViaDose"
+    bottle: "Bottle 07"
+    kicker: "Today"
+    event: "Morning dose left the bottle"
+    time: "7:58 AM"
+
+privacy:
+  heading: "Privacy"
+  points:
+    - title: "A weight sensor, not a camera."
+      text: "The ViaPuck measures the bottle's weight and notes when it changes. It does not record images or sound."
+    - title: "Sharing is a choice."
+      text: "Family members and support staff can see a bottle's activity only after you approve it in the app."
+    - title: "Clear about its limits."
+      text: "The ViaPuck is designed to sense that a dose left the bottle. It cannot tell that a pill was swallowed, or who removed it. It is not an emergency alert, and it does not replace the people who provide support or the records they keep."
+
+about:
+  heading: "About"
+  intro: "ViaDose, Inc. is a two-person company in Troy, New York, building for people who take medications and the family members and support staff who help them."   # "two-person" goes with the team line below.
+  extra_line:
+    show: false                                                    # An optional extra sentence under the intro.
+    text: ""
+  today_label: "Today"
+  today:
+    - "A working ViaPuck prototype, tested on the bench"
+    - "An early version of the app"
+  next_label: "What's next"
+  next:
+    - "First pilots (planned)"
+    - "Results from real-world use"
+    - "A product you can buy"
+  timeline_label: "Timeline"                                       # Read by screen readers only.
+  timeline:
+    - year: "2024"
+      text: "First proof of concept."
+    - year: "2025"
+      text: "Interviews with clinicians and others, through a National Science Foundation (NSF) I-Corps cohort at Rensselaer Polytechnic Institute (RPI)."
+    - year: "2026"
+      text: "Bench-tested prototype and first version of the app. ViaDose, Inc. incorporated. Grand prize, RPI Severino Center business model competition."
+  founder:
+    photo: "assets/img/ammar-barbee.jpg"
+    photo_alt: ""                                                  # Left empty on purpose: the name is right beside the photo.
+    name: "Ammar Barbee"
+    title: "Founder and CEO"
+    bio: "Ammar has a bachelor's degree in mechanical engineering from Rensselaer Polytechnic Institute (2025) and is finishing his master's degree there. His background is in manufacturing research."
+  team_line:
+    show: true
+    text: "With Pol del Castillo, Founding Engineer (firmware and sensing)."
+  address:
+    show: false                                                    # true = show a street address under the company name in the footer.
+    text: ""
+  status_note:
+    lead: "The ViaPuck is a prototype."
+    fcc: "This device has not been authorized as required by the rules of the Federal Communications Commission. This device is not, and may not be, offered for sale or lease, or sold or leased, until authorization is obtained."   # Required wording. Do not change.
+
+closing:
+  heading: "Get in touch"                                          # The section's name, also read by screen readers.
+  tagline: "Bringing <em>light</em> to the journey of a dose."
+  text: "Questions or ideas? We would like to hear from you. Please do not send health information by email."
+
+footer:
+  company: "© 2026 ViaDose, Inc. · Troy, New York"
+  site_privacy: "This website sets no cookies and loads no analytics or third-party scripts. Our web host keeps standard server logs."
+  accessibility: "We want this website to work for everyone. If something does not, tell us at"   # The contact email is added after this line.
+  sources_label: "Source"
+  source_text: "Neiman AB, Ruppar T, Ho M, et al. CDC Grand Rounds: Improving Medication Adherence for Chronic Disease Management — Innovations and Opportunities. MMWR Morb Mortal Wkly Rep 2017;66(45):1248–1251."
+  source_url: "https://www.cdc.gov/mmwr/volumes/66/wr/mm6645a2.htm"
+  source_back: "Back to text"
+  cdc_note: "Citing the Centers for Disease Control and Prevention (CDC) does not imply its endorsement."
+  updated: "Last updated November 2026"
+
+notfound:
+  title: "Page not found"
+  text: "This page does not exist."
+  link: "Go to the ViaDose home page"

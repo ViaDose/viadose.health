@@ -1,0 +1,8 @@
+# GitHub Pages builds this site with Jekyll on every push.
+# The wording lives in _data/content.yaml; the layout lives in index.html and assets/site.css.
+title: ViaDose
+theme: null
+exclude:
+  - README.md
+  - tools
+  - _preview

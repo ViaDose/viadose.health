@@ -1,0 +1,9 @@
+_preview/
+_site/
+.jekyll-cache/
+.claude/
+.venv/
+__pycache__/
+*.pyc
+Thumbs.db
+.DS_Store

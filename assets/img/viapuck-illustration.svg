@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 496" width="400" height="496" role="img" aria-labelledby="title">
+  <title id="title">A pill bottle standing on the ViaPuck sensor</title>
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#9a6bf5" stop-opacity=".62"/>
+      <stop offset=".55" stop-color="#7e56eb" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#7e56eb" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e5732b"/>
+      <stop offset=".25" stop-color="#f0a04b"/>
+      <stop offset="1" stop-color="#c9621f"/>
+    </linearGradient>
+    <linearGradient id="cap" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f8f7f4"/>
+      <stop offset=".25" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dcd8ee"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f4f2ec"/>
+      <stop offset=".25" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e3dfd6"/>
+    </linearGradient>
+    <linearGradient id="puck" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#a9a3ea"/>
+      <stop offset=".25" stop-color="#ebe9fc"/>
+      <stop offset="1" stop-color="#8780dc"/>
+    </linearGradient>
+    <linearGradient id="puck-shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset=".35" stop-color="#3c3489" stop-opacity="0"/>
+      <stop offset="1" stop-color="#3c3489" stop-opacity=".34"/>
+    </linearGradient>
+  </defs>
+
+  <!-- soft glow behind the bottle -->
+  <ellipse cx="200" cy="284" rx="200" ry="212" fill="url(#glow)"/>
+
+  <!-- the ViaPuck, under the bottle -->
+  <rect x="100" y="420" width="200" height="76" rx="16" fill="url(#puck)"/>
+  <rect x="100" y="420" width="200" height="76" rx="16" fill="url(#puck-shade)"/>
+  <rect x="100" y="433" width="200" height="2" fill="#3c3489" fill-opacity=".35"/>
+
+  <!-- the pill bottle -->
+  <rect x="120" y="116" width="160" height="306" rx="16" fill="url(#amber)"/>
+  <rect x="109" y="70" width="182" height="56" rx="12" fill="url(#cap)"/>
+  <rect x="120" y="126" width="160" height="10" fill="#3c1c08" fill-opacity=".2"/>
+
+  <!-- the pharmacy label: three plain bars, no text -->
+  <rect x="120" y="206" width="160" height="140" fill="url(#paper)"/>
+  <rect x="140" y="232" width="92" height="10" rx="5" fill="#afa9ec"/>
+  <rect x="140" y="258" width="120" height="10" rx="5" fill="#dcd8ee"/>
+  <rect x="140" y="284" width="72" height="10" rx="5" fill="#dcd8ee"/>
+
+  <!-- one highlight strip -->
+  <rect x="147" y="146" width="11" height="262" rx="5.5" fill="#ffffff" fill-opacity=".2"/>
+</svg>

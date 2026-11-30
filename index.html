@@ -1,0 +1,235 @@
+---
+---
+{%- assign c = site.data.content -%}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ c.meta.title | escape }}</title>
+<meta name="description" content="{{ c.meta.description | escape }}">
+{%- if c.meta.noindex %}
+<meta name="robots" content="noindex">
+{%- endif %}
+<link rel="canonical" href="{{ c.meta.url | escape }}">
+<meta name="theme-color" content="#0f0a20">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ViaDose">
+<meta property="og:title" content="{{ c.meta.title | escape }}">
+<meta property="og:description" content="{{ c.meta.description | escape }}">
+<meta property="og:url" content="{{ c.meta.url | escape }}">
+<meta property="og:image" content="{{ c.meta.url | append: c.meta.social_image | escape }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ c.meta.social_image_alt | escape }}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "ViaDose",
+  "legalName": "ViaDose, Inc.",
+  "url": {{ c.meta.url | jsonify }},
+  "logo": {{ c.meta.url | append: "icon-192.png" | jsonify }},
+  "email": {{ c.contact.email | jsonify }},
+  "foundingDate": {{ c.meta.founding_date | jsonify }},
+  "founder": { "@type": "Person", "name": {{ c.about.founder.name | jsonify }} },
+  "address": { "@type": "PostalAddress", "addressLocality": "Troy", "addressRegion": "NY", "addressCountry": "US" }
+}
+</script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="site-header on-dark">
+  <div class="wrap header-row">
+    <a class="lockup" href="#top" aria-label="{{ c.header.home_label | escape }}">
+      <img src="assets/img/viadose-logomark.png" alt="" width="36" height="36">
+      <span class="wordmark" aria-hidden="true"><span class="via">Via</span><span class="dose">Dose</span></span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <ul role="list">
+        <li><a href="#how">{{ c.header.nav_how | escape }}</a></li>
+        <li><a href="#privacy">{{ c.header.nav_privacy | escape }}</a></li>
+        <li><a href="#about">{{ c.header.nav_about | escape }}</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-light btn-small header-cta" href="#contact">{{ c.header.button | escape }}</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero on-dark" aria-labelledby="hero-h">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">{{ c.hero.eyebrow | escape }}</p>
+        <h1 id="hero-h">{{ c.hero.title }}</h1>
+        <p class="lead">{{ c.hero.lead | escape }}</p>
+        <div class="actions">
+          <a class="btn btn-light" href="#contact">{{ c.hero.button_primary | escape }}</a>
+          <a class="btn btn-ghost" href="#how">{{ c.hero.button_secondary | escape }}</a>
+        </div>
+        <p class="status"><span class="status-dot" aria-hidden="true"></span>{{ c.hero.status | escape }}</p>
+      </div>
+      <figure class="hero-art">
+        <div class="art-stage">
+          <div class="notice-chip">
+            <img class="chip-icon" src="icon-192.png" alt="" width="36" height="36">
+            <div>
+              <p class="chip-meta"><span class="visually-hidden">{{ c.hero.notification.intro | escape }} </span>{{ c.hero.notification.app | escape }} · {{ c.hero.notification.when | escape }}</p>
+              <p class="chip-text">{{ c.hero.notification.text | escape }}</p>
+            </div>
+          </div>
+          <div class="art-frame">
+            <img class="art-img" src="{{ c.hero.image | escape }}" alt="{{ c.hero.image_alt | escape }}" width="400" height="496">
+            {%- if c.hero.image_label.show %}
+            <span class="art-label" aria-hidden="true">{{ c.hero.image_label.text | escape }}</span>
+            {%- endif %}
+          </div>
+        </div>
+        <figcaption>{{ c.hero.caption | escape }}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="how-h">{{ c.how.heading | escape }}</h2>
+        <p class="lead">{{ c.how.lead | escape }}<sup class="fn-ref"><a href="#fn1" id="fnref1" aria-label="{{ c.how.footnote_label | escape }}">1</a></sup></p>
+      </div>
+      <div class="how-grid">
+        <div>
+          <ol class="steps" role="list">
+            {%- for step in c.how.steps %}
+            <li>
+              <h3>{{ step.title | escape }}</h3>
+              <p>{{ step.text | escape }}</p>
+            </li>
+            {%- endfor %}
+          </ol>
+          <ul class="packaging" role="list" aria-label="{{ c.how.packaging_label | escape }}">
+            {%- for item in c.how.packaging %}
+            <li><span class="tag {% if forloop.first %}tag-now{% else %}tag-next{% endif %}">{{ item.tag | escape }}</span> <span class="tag-text">{{ item.text | escape }}</span></li>
+            {%- endfor %}
+          </ul>
+        </div>
+        <figure class="app-figure">
+          <div class="app-screen">
+            <div class="app-top">
+              <img src="icon-192.png" alt="" width="28" height="28">
+              <span class="app-name"><span class="visually-hidden">{{ c.how.app_card.intro | escape }} </span>{{ c.how.app_card.app | escape }}</span>
+              <span class="app-bottle">{{ c.how.app_card.bottle | escape }}</span>
+            </div>
+            <div class="app-event">
+              <p class="app-kicker">{{ c.how.app_card.kicker | escape }}</p>
+              <p class="app-title">{{ c.how.app_card.event | escape }}</p>
+              <p class="app-time">{{ c.how.app_card.time | escape }}</p>
+            </div>
+          </div>
+          <figcaption>{{ c.how.app_card.label | escape }}</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="privacy" aria-labelledby="privacy-h">
+    <div class="wrap">
+      <div class="panel on-dark">
+        <h2 id="privacy-h">{{ c.privacy.heading | escape }}</h2>
+        <div class="points">
+          {%- for point in c.privacy.points %}
+          <div class="point">
+            <h3>{{ point.title | escape }}</h3>
+            <p>{{ point.text | escape }}</p>
+          </div>
+          {%- endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="about" aria-labelledby="about-h">
+    <div class="wrap about-grid">
+      <div class="about-main">
+        <h2 id="about-h">{{ c.about.heading | escape }}</h2>
+        <p class="lead about-intro">{{ c.about.intro | escape }}</p>
+        {%- if c.about.extra_line.show %}
+        <p class="about-extra">{{ c.about.extra_line.text | escape }}</p>
+        {%- endif %}
+        <div class="now-next">
+          <div>
+            <h3>{{ c.about.today_label | escape }}</h3>
+            <ul class="dots" role="list">
+              {%- for line in c.about.today %}
+              <li>{{ line | escape }}</li>
+              {%- endfor %}
+            </ul>
+          </div>
+          <div>
+            <h3>{{ c.about.next_label | escape }}</h3>
+            <ul class="dots dots-open" role="list">
+              {%- for line in c.about.next %}
+              <li>{{ line | escape }}</li>
+              {%- endfor %}
+            </ul>
+          </div>
+        </div>
+        <ol class="timeline" role="list" aria-label="{{ c.about.timeline_label | escape }}">
+          {%- for row in c.about.timeline %}
+          <li><span class="year">{{ row.year | escape }}</span> <span class="what">{{ row.text | escape }}</span></li>
+          {%- endfor %}
+        </ol>
+      </div>
+      <div class="about-side">
+        <div class="founder">
+          <div class="founder-top">
+            <img src="{{ c.about.founder.photo | escape }}" alt="{{ c.about.founder.photo_alt | escape }}" width="112" height="112">
+            <div>
+              <h3 class="founder-name">{{ c.about.founder.name | escape }}</h3>
+              <p class="founder-role">{{ c.about.founder.title | escape }}</p>
+            </div>
+          </div>
+          <p class="founder-bio">{{ c.about.founder.bio | escape }}</p>
+          {%- if c.about.team_line.show %}
+          <p class="founder-team">{{ c.about.team_line.text | escape }}</p>
+          {%- endif %}
+        </div>
+        <div class="note">
+          <p class="note-lead">{{ c.about.status_note.lead | escape }}</p>
+          <p>{{ c.about.status_note.fcc | escape }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing on-dark" id="contact" aria-labelledby="contact-h">
+    <div class="wrap closing-main">
+      <h2 class="eyebrow" id="contact-h">{{ c.closing.heading | escape }}</h2>
+      <p class="closing-tagline">{{ c.closing.tagline }}</p>
+      <p class="lead">{{ c.closing.text | escape }}</p>
+      <a class="btn btn-light btn-email" href="mailto:{{ c.contact.email | escape }}?subject={{ c.contact.subject | replace: ' ', '%20' | escape }}">{{ c.contact.email | escape }}</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer on-dark">
+  <div class="wrap footer-rows">
+    <p class="footer-company">{{ c.footer.company | escape }}{% if c.about.address.show %}<br>{{ c.about.address.text | escape }}{% endif %}</p>
+    <p>{{ c.footer.site_privacy | escape }}</p>
+    <p>{{ c.footer.accessibility | escape }} <a href="mailto:{{ c.contact.email | escape }}">{{ c.contact.email | escape }}</a>.</p>
+    <p class="source" id="fn1"><span class="source-n">1. {{ c.footer.sources_label | escape }}:</span> <a href="{{ c.footer.source_url | escape }}">{{ c.footer.source_text | escape }}</a> {{ c.footer.cdc_note | escape }} <a class="source-back" href="#fnref1">{{ c.footer.source_back | escape }}</a></p>
+    <p class="footer-updated">{{ c.footer.updated | escape }}</p>
+  </div>
+</footer>
+
+</body>
+</html>
