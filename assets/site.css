@@ -63,7 +63,7 @@ body {
   line-height: 1.6;
 }
 
-h1, h2, h3, p, ul, ol, figure { margin: 0; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 img { display: block; max-width: 100%; height: auto; }
 
@@ -339,9 +339,14 @@ a:hover { color: var(--purple-600-hover); }
 
 /* How it works */
 
-.how-grid { display: grid; gap: var(--gap); }
+.how-grid { display: grid; gap: var(--gap); row-gap: clamp(2.25rem, 1.5rem + 3vw, 4rem); }
 @media (min-width: 56em) {
   .how-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; }
+  /* In the page the specifications come before the phone, so they read in that order on
+     narrow screens. On wide screens they sit in a row of their own underneath. */
+  .how-steps { grid-column: 1; grid-row: 1; }
+  .app-figure { grid-column: 2; grid-row: 1; }
+  .specs { grid-column: 1 / -1; grid-row: 2; }
 }
 
 .steps { counter-reset: step; border-top: 1px solid var(--line); }
@@ -395,9 +400,43 @@ a:hover { color: var(--purple-600-hover); }
   }
 }
 
-/* The example app screen, in a plain phone outline (no platform details). */
-.app-figure { display: grid; justify-items: center; gap: 1rem; text-align: center; }
+/* Specifications. Each figure says how it was measured and gives an everyday example.
+   Figures sit side by side where there is room and stack where there is not. */
+.specs { min-width: 0; }
+.specs-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .125rem .75rem; margin-bottom: 1rem; }
+.specs-head .eyebrow { margin-bottom: 0; }
+.specs-scope { font-size: var(--fs-small); color: var(--ink-2); }
+.spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+.spec {
+  display: grid;
+  align-content: start;
+  gap: .125rem;
+  padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.spec dt {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.spec-value {
+  font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  color: var(--purple-800);
+}
+.spec-text { max-width: 46ch; margin-top: .5rem; color: var(--ink-2); }
+
+/* The example app, in a plain phone outline (no platform details). It plays four screens in turn. */
+.app-figure { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 1rem; text-align: center; }
 .app-figure .eyebrow { margin-bottom: 0; }
+.app-figure figcaption { max-width: 27rem; font-size: var(--fs-small); text-wrap: balance; color: var(--ink-2); }
 .phone {
   width: min(100%, 17.5rem);
   padding: .625rem;
@@ -407,17 +446,54 @@ a:hover { color: var(--purple-600-hover); }
   text-align: left;
 }
 .phone-screen {
+  position: relative;
   display: grid;
-  grid-template-rows: auto auto auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
   gap: .875rem;
-  min-height: 26.5rem;
+  min-height: 33rem;
   padding: 1.5rem 1rem .875rem;
   border-radius: 2.15rem;
   background: var(--page);
+  overflow: hidden;
 }
-.app-top { display: flex; align-items: center; gap: .625rem; font-weight: 600; }
+.app-top { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem; font-weight: 600; }
+.app-name, .app-bottle { min-width: 0; overflow-wrap: anywhere; }
 .app-top img { width: 28px; height: 28px; border-radius: 7px; }
 .app-bottle { margin-left: auto; font-size: var(--fs-small); color: var(--ink-2); }
+
+/* The four screens share one spot. Without animation only the first shows.
+   --scene-start is where each screen begins in the 24-second loop. Everything starts
+   0.48 s in, so the first screen is fully drawn the moment the animation begins. */
+.scenes { display: grid; grid-template-columns: minmax(0, 1fr); }
+.scene { grid-area: 1 / 1; display: grid; align-content: start; gap: .75rem; min-width: 0; opacity: 0; }
+.scene-1 { --scene-start: -.48s; opacity: 1; }
+.scene-2 { --scene-start: 5.52s; }
+.scene-3 { --scene-start: 11.52s; }
+.scene-4 { --scene-start: 17.52s; }
+
+/* The notification. It slides in over the top of the screen during the second screen. */
+.app-banner {
+  position: absolute;
+  z-index: 1;
+  top: .625rem;
+  left: .625rem;
+  right: .625rem;
+  display: grid;
+  gap: .25rem;
+  padding: .625rem .875rem .75rem;
+  border-radius: 1.25rem;
+  background: var(--surface);
+  box-shadow: 0 10px 24px rgba(24, 15, 51, .24);
+  font-size: var(--fs-small);
+  line-height: 1.35;
+  color: var(--ink);
+  opacity: 0;
+}
+.app-banner-from { display: flex; align-items: center; gap: .5rem; color: var(--ink-2); }
+.app-banner-from img { flex: none; width: 18px; height: 18px; border-radius: 5px; }
+.app-banner-text { font-weight: 600; }
+
 .app-event {
   display: grid;
   gap: .25rem;
@@ -426,9 +502,10 @@ a:hover { color: var(--purple-600-hover); }
   background: var(--good-bg);
   color: var(--good-text);
 }
+.app-event-check { background: #fbf0da; color: #7a4f05; }
 .app-kicker { font-size: var(--fs-small); font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
 .app-title { font-size: 1.3125rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
-.app-time { font-size: 1.0625rem; font-variant-numeric: tabular-nums; }
+.app-time { font-size: 1rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
 .app-status {
   display: flex;
   align-items: flex-start;
@@ -443,11 +520,68 @@ a:hover { color: var(--purple-600-hover); }
 }
 .app-status-dot { flex: none; width: .5rem; height: .5rem; margin-top: .4em; border-radius: 50%; background: var(--purple-600); }
 .app-status-title { display: block; font-weight: 600; color: var(--ink); }
+.app-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .125rem .75rem;
+  padding: .875rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-size: var(--fs-small);
+  line-height: 1.4;
+}
+.app-row-label { color: var(--ink-2); }
+.app-row-value { margin-left: auto; min-width: 0; font-weight: 600; overflow-wrap: anywhere; color: var(--ink); }
+
+.app-heading { font-size: 1.25rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+.week {
+  display: grid;
+  padding: .5rem .875rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.week-row {
+  display: grid;
+  grid-template-columns: minmax(min-content, 1fr) repeat(2, minmax(0, 4.25rem));
+  align-items: center;
+  justify-items: center;
+  min-height: 2.125rem;
+  font-size: var(--fs-small);
+}
+.week-row > :first-child { justify-self: start; }
+.week-head { color: var(--ink-2); font-weight: 600; }
+.week-head > span { min-width: 0; overflow-wrap: anywhere; text-align: center; }
+.week-day { font-weight: 600; }
+.dot {
+  flex: none;
+  width: .75rem;
+  height: .75rem;
+  border: 1.5px solid var(--purple-600);
+  border-radius: 50%;
+}
+.dot.is-on { background: var(--purple-600); }
+.week-legend { display: flex; align-items: center; gap: .5rem; font-size: var(--fs-small); line-height: 1.3; color: var(--ink-2); }
+.app-plain {
+  display: grid;
+  gap: .75rem;
+  padding: .875rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.app-plain-strong { font-size: 1rem; font-weight: 600; color: var(--ink); }
+
 .app-tabs {
-  align-self: end;
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  grid-auto-columns: minmax(0, 1fr);
   padding: .25rem;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -457,9 +591,132 @@ a:hover { color: var(--purple-600-hover); }
   text-align: center;
   color: var(--ink-2);
 }
-.app-tabs span { padding: .5rem 0; border-radius: 999px; }
-.app-tabs .is-active { background: var(--purple-600); color: #fff; }
-.app-figure figcaption { max-width: 22rem; font-size: var(--fs-small); color: var(--ink-2); }
+.tab { min-width: 0; padding: .5rem 0; border-radius: 999px; overflow-wrap: anywhere; }
+.tab.is-active { background-color: var(--purple-600); color: #fff; }
+
+/* The animation control is a tick box. Which one shows depends on the visitor's device:
+   "Pause animation" where the screens play by themselves, "Play animation" where the
+   visitor has asked for less motion and the phone therefore starts still. */
+.demo-check, .demo-toggle { display: none; grid-row: 3; grid-column: 1; }
+/* The real tick box sits unseen over its label and covers about the same area, so that
+   keyboard focus and touch exploration both find it where the control is. Its label shows
+   the box and the focus ring, and takes the clicks. */
+.demo-check {
+  -webkit-appearance: none;
+  appearance: none;
+  align-self: center;
+  width: 10rem;
+  max-width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.demo-toggle {
+  align-items: center;
+  gap: .625rem;
+  min-height: 2.75rem;
+  padding: .375rem 1.125rem .375rem .875rem;
+  border: 1.5px solid var(--purple-600);
+  border-radius: 999px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--purple-800);
+  cursor: pointer;
+}
+.demo-toggle:hover { background: var(--purple-50); }
+.demo-toggle::before {
+  content: "";
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 1.5px solid var(--purple-600);
+  border-radius: 4px;
+  background: var(--surface);
+  font-size: .8125rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+}
+.demo-pause:checked ~ .demo-toggle-pause::before,
+.demo-play:checked ~ .demo-toggle-play::before { content: "\2713"; background: var(--purple-600); }
+.demo-pause:focus-visible ~ .demo-toggle-pause,
+.demo-play:focus-visible ~ .demo-toggle-play { outline: 3px solid var(--purple-600); outline-offset: 3px; }
+
+/* One loop is 24 seconds: six seconds for each of the four screens.
+   It plays by itself only for people who have not asked their device to reduce motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .scene { animation: scene-show 24s linear var(--scene-start, -.48s) infinite both; }
+  .app-banner { animation: banner 24s cubic-bezier(.2, .8, .2, 1) -.48s infinite both; }
+  .tab { animation: 24s step-end -.48s infinite both; }
+  .tab-home { animation-name: tab-home; }
+  .tab-history { animation-name: tab-history; }
+  .tab-bottle { animation-name: tab-bottle; }
+
+  .demo-pause { display: block; }
+  .demo-toggle-pause { display: inline-flex; }
+  .demo-pause:checked ~ .phone .scene,
+  .demo-pause:checked ~ .phone .app-banner,
+  .demo-pause:checked ~ .phone .tab { animation-play-state: paused; }
+
+  .notice-chip { animation: chip-in .7s cubic-bezier(.2, .8, .2, 1) .9s both; }
+}
+
+/* For people who have asked for less motion: nothing moves until they tick "Play animation",
+   and then the notification fades in instead of sliding. */
+@media (prefers-reduced-motion: reduce) {
+  .demo-play { display: block; }
+  .demo-toggle-play { display: inline-flex; }
+  .demo-play:checked ~ .phone .scene { animation: scene-show 24s linear var(--scene-start, -.48s) infinite both; }
+  .demo-play:checked ~ .phone .app-banner { animation: banner-fade 24s linear -.48s infinite both; }
+  .demo-play:checked ~ .phone .tab-home { animation: tab-home 24s step-end -.48s infinite both; }
+  .demo-play:checked ~ .phone .tab-history { animation: tab-history 24s step-end -.48s infinite both; }
+  .demo-play:checked ~ .phone .tab-bottle { animation: tab-bottle 24s step-end -.48s infinite both; }
+}
+
+/* Each screen fades in as the one before it fades out. */
+@keyframes scene-show {
+  0% { opacity: 0; }
+  2%, 25% { opacity: 1; }
+  27%, 100% { opacity: 0; }
+}
+/* The notification arrives shortly after the second screen appears, and leaves before it ends. */
+@keyframes banner {
+  0%, 28% { opacity: 0; transform: translateY(-140%); }
+  31%, 46% { opacity: 1; transform: none; }
+  49%, 100% { opacity: 0; transform: translateY(-140%); }
+}
+@keyframes banner-fade {
+  0%, 28% { opacity: 0; }
+  31%, 46% { opacity: 1; }
+  49%, 100% { opacity: 0; }
+}
+/* The highlighted tab switches at once, as it does in an app: Home for the first two
+   screens, then History, then Bottle. Each value holds until the next step. */
+@keyframes tab-home {
+  0% { background-color: var(--purple-600); color: #fff; }
+  50%, 100% { background-color: transparent; color: var(--ink-2); }
+}
+@keyframes tab-history {
+  0% { background-color: transparent; color: var(--ink-2); }
+  50% { background-color: var(--purple-600); color: #fff; }
+  75%, 100% { background-color: transparent; color: var(--ink-2); }
+}
+@keyframes tab-bottle {
+  0% { background-color: transparent; color: var(--ink-2); }
+  75%, 100% { background-color: var(--purple-600); color: #fff; }
+}
+@keyframes chip-in {
+  from { opacity: 0; transform: translateY(-.75rem); }
+  to { opacity: 1; transform: none; }
+}
+
+/* In a high-contrast mode the example phone is treated as a picture and keeps its own colours. */
+@media (forced-colors: active) {
+  .phone { forced-color-adjust: none; }
+}
 
 /* Privacy */
 
@@ -489,7 +746,7 @@ a:hover { color: var(--purple-600-hover); }
 @media (min-width: 36em) {
   .now-next { grid-template-columns: 1fr 1fr; }
 }
-.now-next h3 {
+.now-next h3, .note-label {
   font-size: var(--fs-small);
   letter-spacing: .09em;
   text-transform: uppercase;
@@ -535,6 +792,8 @@ a:hover { color: var(--purple-600-hover); }
 .founder-bio { color: var(--ink-2); }
 .founder-team { padding-top: 1rem; border-top: 1px solid var(--line); }
 
+/* "Where it stands" carries the required device notice, so it is set apart in a tinted box
+   and kept at full text size and full contrast: it has to be easy to notice and read. */
 .note {
   display: grid;
   gap: .5rem;
@@ -544,7 +803,9 @@ a:hover { color: var(--purple-600-hover); }
   border-radius: var(--r-lg);
   background: var(--purple-50);
 }
+.note-label { color: var(--purple-800); }
 .note-lead { font-weight: 700; }
+.note-text { color: var(--ink); }
 
 /* ---------- Closing and footer ---------- */
 
@@ -591,7 +852,8 @@ a:hover { color: var(--purple-600-hover); }
   html, body, .site-header, .hero, .closing, .panel, .site-footer { background: #fff !important; box-shadow: none !important; }
   body, .on-dark, .on-dark h1, .on-dark h2, .on-dark h3, .on-dark a, .on-dark .eyebrow, .wordmark,
   .on-dark h1 em, .on-dark h2 em, .closing-tagline, .on-dark .closing-tagline em, .footer-company { color: #000 !important; }
-  .skip, .site-nav, .header-cta, .actions, .hero-art, .lockup img { display: none !important; }
+  .skip, .site-nav, .header-cta, .actions, .hero-art, .lockup img, .demo-check, .demo-toggle { display: none !important; }
+  .scene, .app-banner, .tab { animation: none !important; }
   .section, .closing-main { padding-block: 1.25rem; }
   .panel { padding: 0; }
   a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .875em; }

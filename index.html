@@ -109,7 +109,7 @@
         <p class="lead">{{ c.how.lead | escape }}<sup class="fn-ref"><a href="#fn1" id="fnref1" aria-label="{{ c.how.footnote_label | escape }}">1</a></sup></p>
       </div>
       <div class="how-grid">
-        <div>
+        <div class="how-steps">
           <ol class="steps" role="list">
             {%- for step in c.how.steps %}
             <li>
@@ -124,32 +124,98 @@
             {%- endfor %}
           </ul>
         </div>
+        {%- assign s = c.how.specs %}
+        {%- if s.show %}
+        <div class="specs">
+          <div class="specs-head">
+            <h3 class="eyebrow">{{ s.heading | escape }}</h3>
+            <p class="specs-scope">{{ s.scope | escape }}</p>
+          </div>
+          <dl class="spec-grid">
+            {%- for item in s.figures %}
+            <div class="spec">
+              <dt>{{ item.label | escape }}</dt>
+              <dd class="spec-value">{{ item.value | escape }}</dd>
+              <dd class="spec-text">{{ item.text | escape }}</dd>
+            </div>
+            {%- endfor %}
+          </dl>
+        </div>
+        {%- endif %}
+        {%- assign d = c.how.app_demo %}
         <figure class="app-figure">
-          <h3 class="eyebrow">{{ c.how.app_card.heading | escape }}</h3>
-          <div class="phone" role="img" aria-label="{{ c.how.app_card.alt | escape }}">
+          <h3 class="eyebrow">{{ d.heading | escape }}</h3>
+          <input class="demo-check demo-pause" type="checkbox" id="demo-pause" aria-label="{{ d.pause | escape }}">
+          <input class="demo-check demo-play" type="checkbox" id="demo-play" aria-label="{{ d.play | escape }}">
+          <div class="phone" role="img" aria-label="{{ d.alt | escape }}">
             <div class="phone-screen">
+              <div class="app-banner">
+                <p class="app-banner-from"><img src="icon-192.png" alt="" width="18" height="18">{{ d.check.notice_from | escape }}</p>
+                <p class="app-banner-text">{{ d.check.notice | escape }}</p>
+              </div>
               <div class="app-top">
                 <img src="icon-192.png" alt="" width="28" height="28">
-                <span class="app-name">{{ c.how.app_card.app | escape }}</span>
-                <span class="app-bottle">{{ c.how.app_card.bottle | escape }}</span>
+                <span class="app-name">{{ d.app | escape }}</span>
+                <span class="app-bottle">{{ d.bottle | escape }}</span>
               </div>
-              <div class="app-event">
-                <p class="app-kicker">{{ c.how.app_card.kicker | escape }}</p>
-                <p class="app-title">{{ c.how.app_card.event | escape }}</p>
-                <p class="app-time">{{ c.how.app_card.time | escape }}</p>
-              </div>
-              <div class="app-status">
-                <span class="app-status-dot"></span>
-                <p><span class="app-status-title">{{ c.how.app_card.status | escape }}</span> {{ c.how.app_card.status_detail | escape }}</p>
+              <div class="scenes">
+                <div class="scene scene-1">
+                  <div class="app-event">
+                    <p class="app-kicker">{{ d.left.kicker | escape }}</p>
+                    <p class="app-title">{{ d.left.title | escape }}</p>
+                    <p class="app-time">{{ d.left.detail | escape }}</p>
+                  </div>
+                  <div class="app-row">
+                    <span class="app-row-label">{{ d.left.next_label | escape }}</span>
+                    <span class="app-row-value">{{ d.left.next_value | escape }}</span>
+                  </div>
+                  <div class="app-status">
+                    <span class="app-status-dot"></span>
+                    <p><span class="app-status-title">{{ d.status | escape }}</span> {{ d.status_detail | escape }}</p>
+                  </div>
+                </div>
+                <div class="scene scene-2">
+                  <div class="app-event app-event-check">
+                    <p class="app-kicker">{{ d.check.kicker | escape }}</p>
+                    <p class="app-title">{{ d.check.title | escape }}</p>
+                    <p class="app-time">{{ d.check.detail | escape }}</p>
+                  </div>
+                  <div class="app-row">
+                    <span class="app-row-label">{{ d.check.last_label | escape }}</span>
+                    <span class="app-row-value">{{ d.check.last_value | escape }}</span>
+                  </div>
+                  <div class="app-status">
+                    <span class="app-status-dot"></span>
+                    <p><span class="app-status-title">{{ d.status | escape }}</span> {{ d.status_detail | escape }}</p>
+                  </div>
+                </div>
+                <div class="scene scene-3">
+                  <p class="app-heading">{{ d.history.heading | escape }}</p>
+                  <div class="week">
+                    <div class="week-row week-head"><span></span><span>{{ d.history.morning | escape }}</span><span>{{ d.history.evening | escape }}</span></div>
+                    {%- for row in d.history.rows %}
+                    <div class="week-row"><span class="week-day">{{ row.day | escape }}</span><span class="dot{% if row.morning %} is-on{% endif %}"></span><span class="dot{% if row.evening %} is-on{% endif %}"></span></div>
+                    {%- endfor %}
+                  </div>
+                  <p class="week-legend"><span class="dot is-on"></span>{{ d.history.left | escape }}</p>
+                  <p class="week-legend"><span class="dot"></span>{{ d.history.none | escape }}</p>
+                </div>
+                <div class="scene scene-4">
+                  <p class="app-heading">{{ d.sharing.heading | escape }}</p>
+                  <div class="app-plain app-plain-strong">{{ d.sharing.approved | escape }}</div>
+                  <div class="app-plain">{{ d.sharing.promise | escape }}</div>
+                </div>
               </div>
               <div class="app-tabs">
-                {%- for tab in c.how.app_card.tabs %}
-                <span{% if forloop.first %} class="is-active"{% endif %}>{{ tab | escape }}</span>
-                {%- endfor %}
+                <span class="tab tab-home is-active">{{ d.tabs.home | escape }}</span>
+                <span class="tab tab-history">{{ d.tabs.history | escape }}</span>
+                <span class="tab tab-bottle">{{ d.tabs.bottle | escape }}</span>
               </div>
             </div>
           </div>
-          <figcaption>{{ c.how.app_card.label | escape }}</figcaption>
+          <label class="demo-toggle demo-toggle-pause" for="demo-pause" aria-hidden="true">{{ d.pause | escape }}</label>
+          <label class="demo-toggle demo-toggle-play" for="demo-play" aria-hidden="true">{{ d.play | escape }}</label>
+          <figcaption>{{ d.caption | escape }}</figcaption>
         </figure>
       </div>
     </div>
@@ -218,8 +284,10 @@
           {%- endif %}
         </div>
         <div class="note">
+          <h3 class="note-label">{{ c.about.status_note.label | escape }}</h3>
           <p class="note-lead">{{ c.about.status_note.lead | escape }}</p>
-          <p>{{ c.about.status_note.fcc | escape }}</p>
+          {%- comment %} The device notice is required wording. If its line is ever missing from the content file, the fixed text below is shown instead. {% endcomment %}
+          <p class="note-text">{{ c.about.status_note.fcc | default: "This device has not been authorized as required by the rules of the Federal Communications Commission. This device is not, and may not be, offered for sale or lease, or sold or leased, until authorization is obtained." | escape }}</p>
         </div>
       </div>
     </div>

@@ -5,7 +5,8 @@
 # HOW TO EDIT
 #   - Change only what is inside "double quotes". Keep the quotes and the indentation.
 #   - To use a double quote inside a line, write \" instead.
-#   - show: true / show: false switches a line on or off.
+#   - show: true / show: false switches a line or a block on or off.
+#   - true and false are written without quotes. "false" in quotes counts as true.
 #   - Pictures: put the file in assets/img/ and change the path here.
 #
 # HOUSE RULES (so later edits stay consistent)
@@ -13,6 +14,8 @@
 #   2. Say "the ViaDose app", without naming phone platforms or stores.
 #   3. Every statement about the product must be true of what is built today.
 #   4. No claims about accuracy, health outcomes, regulation, certification or price.
+#      The one exception is the figures under how > specs. Change a figure only after
+#      measuring it, and say in its line how it was measured.
 #   5. One statistic only, in its source's own words, with the footnote.
 #   6. Keep the status line ("In development...") and the device notice as they are.
 #   7. People first, plain language: "people who take medications", "family members",
@@ -62,13 +65,13 @@ hero:
 
 how:
   heading: "How it works"
-  lead: "Once a prescription leaves the pharmacy, it can be hard for the people who help to know whether a dose left the bottle. Among new prescriptions that are filled, about half are taken incorrectly, particularly with regard to timing, dosage, frequency and duration."   # The second sentence is the one statistic. Keep it in its source's words.
+  lead: "Once a prescription is filled, the journey of a dose largely goes dark: it can be hard for family members and support staff to know whether a dose has left the bottle. Among new prescriptions that are filled, approximately 50% are taken incorrectly, particularly with regard to timing, dosage, frequency, and duration."   # The second sentence is the one statistic. Keep it in its source's words.
   footnote_label: "Footnote 1"
   steps:
     - title: "Attach the ViaPuck."
       text: "It attaches under a standard pharmacy pill bottle. A short setup in the app gets it ready for your bottle."
     - title: "It senses when a dose leaves."
-      text: "The ViaPuck senses the change in weight when a dose is removed. There are no buttons to press."
+      text: "The ViaPuck senses the change in weight when a dose is removed, with nothing to press."
     - title: "The app tells the people you choose."
       text: "If a scheduled dose does not leave the bottle, the ViaDose app tells the family members or support staff you choose, so they can check in."
   packaging_label: "What it works with"                            # Read by screen readers only.
@@ -77,47 +80,101 @@ how:
       text: "Standard pharmacy pill bottles."
     - tag: "In development"
       text: "Blister cards and pill organizers."
-  app_card:                                                        # The example phone screen beside the steps.
+
+  # The Specifications row. Figures sit side by side where there is room and stack on
+  # narrow screens. See house rule 4 before changing them. \u00A0 is a space that
+  # keeps a number and its unit on one line.
+  specs:
+    show: true                                                     # false = hide the whole row.
+    heading: "Specifications"
+    scope: "Measured on our prototype, on a test bench"
+    figures:
+      - label: "Lightest pill sensed"
+        value: "Under 50\u00A0mg"
+        text: "That is the weight of the whole pill, about one drop of water, and not the strength printed on the label. We sensed it on our test bench with the bottle left in place. Doing the same when the bottle is picked up and put back is what we are working on now."
+      - label: "Weighs bottles up to"
+        value: "100\u00A0g"
+        text: "That is 100 grams, about 3.5 ounces, for the bottle and everything in it, checked on our test bench with known weights. For scale, 30 of the heaviest tablets, at about 1.6 grams each, weigh about 48 grams, leaving about half for the bottle. A very large bottle can weigh more when full."
+
+  # The example phone: beside the steps on wide screens, below the specifications on narrow
+  # ones. It is an illustration, not a screenshot. It plays four screens, six seconds each. Visitors whose device asks for less motion see the first
+  # screen and a "Play animation" box instead.
+  # The sample data repeats, so change it everywhere at once:
+  #   "Bottle 07": bottle, check > notice, alt, and hero > notification > text.
+  #   7:58 AM: left > detail, check > last_value, alt.
+  #   8:00 PM: left > next_value, check > detail, alt.
+  app_demo:
     heading: "The ViaDose app"
-    alt: "Example screen from the ViaDose app, with sample data. Bottle 07. Today: morning dose left the bottle at 7:58 AM. ViaPuck connected, synced 2 minutes ago."   # Describes the picture for people who cannot see it. Keep it in step with the lines below.
-    label: "Example screen with sample data. The app is in development."
+    alt: "Illustration of the ViaDose app with sample data, as a family member or support staff member would see it. Four screens show in turn. Home: the morning dose left the bottle at 7:58 AM, and the next dose is this evening at 8:00 PM. Then a notification arrives: dose check needed for Bottle 07, because the 8:00 PM dose has not left the bottle yet. History: this week, from Monday to today, every dose left the bottle except this evening's. Bottle: this bottle is shared with you because the person who takes the medication approved it."   # Describes the phone for people who cannot see it. Keep it in step with the lines below.
+    caption: "Illustration of the app with sample data, as a family member or support staff member would see it. The app is in development."
+    pause: "Pause animation"
+    play: "Play animation"
     app: "ViaDose"
     bottle: "Bottle 07"
-    kicker: "Today"
-    event: "Morning dose left the bottle"
-    time: "7:58 AM"
     status: "ViaPuck connected"
     status_detail: "Synced 2 minutes ago"
-    tabs:
-      - "Home"
-      - "History"
-      - "Bottle"
+    left:                                                          # Screen 1 (Home): a dose left the bottle.
+      kicker: "Today"
+      title: "Morning dose left the bottle"
+      detail: "7:58 AM"
+      next_label: "Next dose"
+      next_value: "Evening · 8:00 PM"
+    check:                                                         # Screen 2 (Home): a scheduled dose did not, so a notification arrives.
+      notice_from: "ViaDose · now"
+      notice: "Dose check needed · Bottle 07"                      # Keep it short: one line on the phone.
+      kicker: "This evening"
+      title: "Dose check needed"
+      detail: "The 8:00 PM dose has not left the bottle yet."
+      last_label: "Last dose removed"
+      last_value: "7:58 AM"                                         # Keep the label and this value short: one line on the phone.
+    history:                                                       # Screen 3 (History): the week.
+      heading: "This week"
+      morning: "Morning"
+      evening: "Evening"
+      rows:                                                        # One line per day, up to seven. The last line is today. true = filled dot (a dose left the bottle), false = empty dot.
+        - { day: "Mon", morning: true, evening: true }
+        - { day: "Tue", morning: true, evening: true }
+        - { day: "Wed", morning: true, evening: true }
+        - { day: "Thu", morning: true, evening: true }
+        - { day: "Today", morning: true, evening: false }
+      left: "Dose left the bottle"                                 # Explains the filled dot.
+      none: "No removal sensed"                                    # Explains the empty dot.
+    sharing:                                                       # Screen 4 (Bottle): why this person can see the bottle.
+      heading: "Shared with you"
+      approved: "The person who takes this medication approved sharing with you."
+      promise: "Nothing is shared until they approve."
+    tabs:                                                          # The three tabs at the bottom of the phone: change the words only. Home lights up for screens 1 and 2, History for 3, Bottle for 4.
+      home: "Home"
+      history: "History"
+      bottle: "Bottle"
 
 privacy:
   heading: "Privacy"
   points:
     - title: "A weight sensor, not a camera."
-      text: "The ViaPuck measures the bottle's weight and notes when it changes. It does not record images or sound."
+      text: "The ViaPuck measures the bottle's weight and senses when the bottle is moved. It does not record images or sound."
     - title: "Sharing is a choice."
-      text: "Family members and support staff can see a bottle's activity only after you approve it in the app."
-    - title: "Clear about its limits."
-      text: "The ViaPuck is designed to sense that a dose left the bottle. It cannot tell that a pill was swallowed, or who removed it. It is not an emergency alert, and it does not replace the people who provide support or the records they keep."
+      text: "In the ViaDose app, family members and support staff can see a bottle's activity only after you approve sharing with them."
+    - title: "It senses the bottle, not the person."
+      text: "The ViaPuck is designed to sense when a dose leaves the bottle. It cannot tell who took a dose out, or whether the dose was swallowed. It works alongside the family members and support staff who provide care. It does not replace them or the records they keep. It is not an emergency alert."
 
 about:
   heading: "About"
-  intro: "ViaDose, Inc. is a two-person company in Troy, New York, building for people who take medications and the family members and support staff who help them."   # "two-person" goes with the team line below.
+  intro: "ViaDose, Inc. is an engineering company in Troy, New York. We design and build the ViaPuck and the ViaDose app ourselves, for people who take medications and for the family members and support staff who help them."
   extra_line:
     show: false                                                    # An optional extra sentence under the intro.
     text: ""
-  today_label: "Today"
+  today_label: "What we've built"
   today:
-    - "A working ViaPuck prototype, tested on the bench"
-    - "An early version of the ViaDose app"
+    - "A working ViaPuck prototype that has sensed single pills on our test bench"
+    - "An early version of the ViaDose app, with alerts for the people you choose"
+    - "Our own mechanical design and device software"
   next_label: "What's next"
   next:
-    - "First pilots (planned)"
-    - "Results from real-world use"
-    - "A product you can buy"
+    - "First pilot tests with family members and support staff"
+    - "A slimmer ViaPuck"
+    - "A custom circuit board, now in design"
+    - "More kinds of packaging"
   timeline_label: "Timeline"                                       # Read by screen readers only.
   timeline:
     - year: "2024"
@@ -125,7 +182,7 @@ about:
     - year: "2025"
       text: "Interviews with clinicians and others, through a National Science Foundation (NSF) I-Corps cohort at Rensselaer Polytechnic Institute (RPI)."
     - year: "2026"
-      text: "Bench-tested prototype and first version of the app. ViaDose, Inc. incorporated. Grand prize, RPI Severino Center business model competition."
+      text: "Working ViaPuck prototype and the first ViaDose app. ViaDose, Inc. incorporated. Grand prize, RPI Severino Center business model competition."
   founder:
     photo: "assets/img/ammar-barbee.jpg"
     photo_alt: ""                                                  # Left empty on purpose: the name is right beside the photo.
@@ -139,13 +196,14 @@ about:
     show: false                                                    # true = show a street address under the company name in the footer.
     text: ""
   status_note:
-    lead: "The ViaPuck is a prototype."
-    fcc: "This device has not been authorized as required by the rules of the Federal Communications Commission. This device is not, and may not be, offered for sale or lease, or sold or leased, until authorization is obtained."   # Required wording. Do not change.
+    label: "Where it stands"
+    lead: "The ViaPuck is a working prototype. It is still in development and is not for sale."
+    fcc: "This device has not been authorized as required by the rules of the Federal Communications Commission. This device is not, and may not be, offered for sale or lease, or sold or leased, until authorization is obtained."   # Required wording. Do not change or remove.
 
 closing:
   heading: "Get in touch"                                          # The section's name, also read by screen readers.
   tagline: "Bringing <em>light</em> to the journey of a dose."
-  text: "Questions or ideas? We would like to hear from you. Please do not send health information by email."
+  text: "Questions or ideas? We would love to hear from you. Please leave personal health details out of your email."
 
 footer:
   company: "© 2026 ViaDose, Inc. · Troy, New York"
@@ -156,7 +214,7 @@ footer:
   source_url: "https://www.cdc.gov/mmwr/volumes/66/wr/mm6645a2.htm"
   source_back: "Back to text"
   cdc_note: "Citing the Centers for Disease Control and Prevention (CDC) does not imply its endorsement."
-  updated: "Last updated November 2026"
+  updated: "Last updated December 2026"
 
 notfound:
   title: "Page not found"
