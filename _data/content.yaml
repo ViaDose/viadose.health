@@ -23,8 +23,8 @@
 meta:
   title: "ViaDose | Making sure every dose counts"                 # Shown in the browser tab and in search results.
   description: "ViaDose is developing the ViaPuck, a small sensor that sits under a standard pharmacy pill bottle. When a scheduled dose has not left the bottle, the ViaDose app tells the people you choose. In development in Troy, New York."   # Shown under the title in search results.
-  url: "https://viadose.github.io/viadose.health/"                 # The site's address, with the final slash. Change to "https://viadose.health/" when the domain is connected.
-  noindex: true                                                    # true = hidden from search engines. Set to false when the domain is connected.
+  url: "https://viadose.health/"                                   # The site's address. Keep the final slash.
+  noindex: false                                                   # true = hidden from search engines.
   social_image: "assets/img/og-v1.png"                             # The picture shown when the link is shared.
   social_image_alt: "The ViaDose logo and the words: Making sure every dose counts."
   founding_date: "2026-07"                                         # Year and month, for search engines.
