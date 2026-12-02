@@ -2,8 +2,11 @@
 
 Usage, from the repository folder:
 
-    python tools/preview.py
-    python -m http.server 8972 --directory _preview      # then open http://localhost:8972
+    python tools/preview.py            # render into _preview/
+    python tools/preview.py --serve    # render, then serve it at http://localhost:8972 (Ctrl+C stops)
+
+The server sends "no-store", so a browser always shows the latest render rather than old cached
+style sheets.
 
 Needs:  pip install "python-liquid>=3,<4" pyyaml
 
@@ -70,5 +73,23 @@ def main() -> int:
     return 0
 
 
+def serve(port: int = 8972) -> None:
+    """Serve _preview/ on this computer only, with browser caching switched off."""
+    import functools
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+    class NoCache(SimpleHTTPRequestHandler):
+        def end_headers(self):
+            self.send_header("Cache-Control", "no-store")
+            super().end_headers()
+
+    handler = functools.partial(NoCache, directory=str(OUT))
+    print(f"Serving the preview at http://localhost:{port}/  (Ctrl+C to stop)", flush=True)
+    ThreadingHTTPServer(("127.0.0.1", port), handler).serve_forever()
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    code = main()
+    if code == 0 and "--serve" in sys.argv[1:]:
+        serve()
+    sys.exit(code)

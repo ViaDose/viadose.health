@@ -11,13 +11,36 @@
 #   - Lists (stations, milestones, people, cards) can grow or shrink: the scroll story
 #     works out its own timing from how many there are. Positions and timings live in
 #     assets/site.css and assets/story.css; this file only picks from fixed choices.
+#   - To find a sentence you saw on the page, search this file for a few of its words.
+#
+# PAGE MAP: the page from top to bottom, and the block below that holds its words
+#   Top menu ..................... header:
+#   Landing (title, animation) ... hero:          (picture, animation and sample phone too)
+#   How it works ................. how:           (four moments of a day; words in the pictures under how > art)
+#   Where the design is going .... design:        (five stops: pictures, labels, the milestone bar)
+#   Who it's for ................. who:           (five steps; map words under who > map)
+#   The pilot .................... pilot:         (cards on the left, the proposal excerpts under pilot > excerpt)
+#   Privacy ...................... privacy:
+#   Company milestones ........... about:
+#   Team and advisors ............ team:
+#   Supporters strip ............. supporters:
+#   Where it stands + notice ..... stands:
+#   Get in touch ................. closing:  and  contact:
+#   Footer and sources ........... footer:
+#   Search results / sharing ..... meta:
+#
+# FOOTNOTES: the numbered marks on the page point to footer > sources, counted in order.
+#   1 = how > lead,  2 = who > steps (step 5),  3 = pilot > cards ("Nationally").
+#   Adding or removing a source means renumbering the footnote: lines that come after it.
 #
 # HOUSE RULES (so later edits stay consistent)
 #   1. Say a dose "left the bottle" or "was removed": the ViaPuck senses the bottle.
 #   2. Say "the ViaDose app", without naming phone platforms or stores.
 #   3. Every statement about the product must be true of what is built today.
-#   4. No claims about accuracy, health outcomes, certification or price. The figures
-#      under design > stages stay plain and relatable, and must stay true of the ViaPuck.
+#   4. No claims that the ViaPuck improves accuracy or health outcomes, and none about
+#      certification or price. Published research about medication adherence in general is
+#      fine as a quoted statistic (rule 5). The figures under design > stages stay plain and
+#      relatable, and must stay true of the ViaPuck.
 #   5. Every statistic in its source's own words, with a numbered footnote.
 #   6. Keep the status line short, and keep the device notice word for word.
 #   7. People first, plain language: "people who take medications", "family members",
@@ -25,8 +48,10 @@
 #   8. Name another organization or person only with their permission.
 #   9. No street address anywhere: not in text, not in a picture, not in a video frame.
 #  10. Months that are not on record stay as the year only.
+#  11. Every concept picture or animation says "Concept" in its label, caption or alt text.
 # =============================================================================
 
+# ---------------------------------------------------------------------------- Search results and sharing
 meta:
   title: "ViaDose | Making sure every dose counts"                 # Shown in the browser tab and in search results.
   description: "ViaDose is developing the ViaPuck, a small sensor that sits under a standard pharmacy pill bottle. When a scheduled dose has not left the bottle, the ViaDose app tells the people you choose. In development in Troy, New York."   # Shown under the title in search results.
@@ -36,12 +61,15 @@ meta:
   social_image_alt: "The ViaDose logo and the words: Making sure every dose counts."
   founding_date: "2026-07"                                         # Year and month, for search engines.
 
+# ---------------------------------------------------------------------------- Email address (used in Get in touch and the footer)
 contact:
   email: "ammar@viadose.health"
   subject: "ViaDose website inquiry"                               # Pre-filled subject line of the email. Letters, digits and spaces only.
 
+# ---------------------------------------------------------------------------- Top menu (and the dot menu at the side)
 header:
   home_label: "ViaDose home"                                       # Read aloud by screen readers for the logo link.
+  skip_label: "Skip to main content"                               # The first link for keyboard users; appears when tabbed to.
   nav_label: "Main"
   nav_how: "How it works"
   nav_design: "Design"
@@ -411,15 +439,6 @@ about:
       text: "Our home: Tech Valley Center of Gravity, in the Quackenbush building in Troy."
       pictures:                                                    # logo: an organization's logo, shown in a small white box on the picture.
         - { show: true, src: "assets/img/tvcog-building.jpg", width: 274, height: 184, position: "center", alt: "The building that houses Tech Valley Center of Gravity, on a street corner in downtown Troy.", caption: "Tech Valley Center of Gravity, Troy, New York.", logo: "assets/img/logo-tvcog.png", logo_width: 470, logo_height: 120, logo_alt: "Tech Valley Center of Gravity" }
-      walk:                                                        # A 5-second walk through the space (off for now: the building picture above replaced it). Visitors who ask for less motion see the still.
-        show: false
-        moving: "assets/img/tvcog-walk.webp"
-        still: "assets/img/tvcog-walk-still.jpg"
-        width: 640
-        height: 360
-        alt: "A short walk through Tech Valley Center of Gravity: shared workshop space with looms and pallet-wood desks."
-        logo: "assets/img/logo-tvcog.png"
-        logo_alt: "Tech Valley Center of Gravity"
     - when: "November 2026"
       title: "Caregiver Nation Summit and Capitol Hill."
       text: "In November 2026 we attended the Caregiver Nation Summit in Washington, DC, and joined advocacy meetings on Capitol Hill on behalf of the National Alliance for Caregiving, including one with Rep. Paul Tonko of New York and his staff."
@@ -480,8 +499,9 @@ team:
       role: "Design partner"
       text: "Co-founder and CEO of LevRx, a pharmacy price transparency platform that works with health plans and pharmacy benefit managers."
 
-# The scrolling strip of names near the bottom of the page. Names only for now; logos can
-# replace them later, each with its organization's OK.
+# ---------------------------------------------------------------------------- Supporters strip
+# The scrolling strip of names near the bottom of the page. A name shows as text until its
+# organization's logo is added, with the organization's OK.
 supporters:
   label: "Supporters and partners"
   pause: "Pause scrolling"
@@ -496,18 +516,21 @@ supporters:
     - { name: "Care Design NY", logo: "" }
     - { name: "LevRx", logo: "" }
 
-# "Where it stands", with the required device notice, just above the contact block.
+# ---------------------------------------------------------------------------- Where it stands
+# The status box with the required device notice, just above Get in touch.
 stands:
   label: "Where it stands"
   lead: "The ViaPuck works today and is in development toward release. FCC authorization is under way: the ViaPuck uses an FCC-certified radio module, and the finished device will be tested before it is offered."
   notice_label: "Required notice"
   fcc: "This device has not been authorized as required by the rules of the Federal Communications Commission. This device is not, and may not be, offered for sale or lease, or sold or leased, until authorization is obtained."   # Required wording. Do not change or remove.
 
+# ---------------------------------------------------------------------------- Get in touch
 closing:
   heading: "Get in touch"                                          # The section's name, also read by screen readers.
   tagline: "Bringing <em>light</em> to the journey of a dose."
   text: "Questions or ideas? We would love to hear from you. Please leave personal health details out of your email."
 
+# ---------------------------------------------------------------------------- Footer and sources
 footer:
   company: "© 2026 ViaDose, Inc. · Troy, New York"
   address:
@@ -516,7 +539,7 @@ footer:
   site_privacy: "This website sets no cookies and loads no analytics or third-party scripts. Our web host keeps standard server logs."
   accessibility: "We want this website to work for everyone. If something does not, tell us at"   # The contact email is added after this line.
   sources_label: "Sources"
-  sources:                                                         # Numbered in this order; the numbers match the footnote marks on the page.
+  sources:                                                         # Numbered in this order; the numbers match the footnote marks on the page (see FOOTNOTES at the top).
     - text: "Neiman AB, Ruppar T, Ho M, et al. CDC Grand Rounds: Improving Medication Adherence for Chronic Disease Management — Innovations and Opportunities. MMWR Morb Mortal Wkly Rep 2017;66(45):1248–1251."
       url: "https://www.cdc.gov/mmwr/volumes/66/wr/mm6645a2.htm"
     - text: "Roebuck MC, Liberman JN, Gemmill-Toyama M, Brennan TA. Medication Adherence Leads To Lower Health Care Use And Costs Despite Increased Drug Spending. Health Affairs 2011;30(1):91–99."
@@ -527,6 +550,7 @@ footer:
   cdc_note: "Citing the Centers for Disease Control and Prevention (CDC) does not imply its endorsement."
   updated: "Last updated December 2026"
 
+# ---------------------------------------------------------------------------- The "page not found" page (404.html)
 notfound:
   title: "Page not found"
   text: "This page does not exist."
