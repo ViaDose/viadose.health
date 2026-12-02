@@ -30,7 +30,7 @@
 #   Search results / sharing ..... meta:
 #
 # FOOTNOTES: the numbered marks on the page point to footer > sources, counted in order.
-#   1 = how > lead,  2 = who > steps (step 5),  3 = pilot > cards ("Nationally").
+#   1 = who > steps (step 5),  2 = pilot > problem,  3 = pilot > cards ("Nationally").
 #   Adding or removing a source means renumbering the footnote: lines that come after it.
 #
 # HOUSE RULES (so later edits stay consistent)
@@ -90,44 +90,39 @@ hero:
   button_primary: "Get in touch"
   button_secondary: "How it works"
   status: "In development."                                        # See house rule 6.
-  # THE LANDING PICTURE. To swap in the new rendering, replace assets/img/hero.jpg with the new
-  # file (same name), or point this line at it. Then set its width and height in pixels below.
-  image: "assets/img/hero.jpg"
-  image_width: 900
-  image_height: 1200
-  image_alt: "Concept rendering: a slim amber ViaPuck under a pharmacy pill bottle, the same width as the bottle."
-  # THE LANDING ANIMATION. It plays once for every visitor (under 5 seconds, muted) and stops on the
-  # same concept as the picture above. show: false puts the still picture back.
-  video:
-    show: true
-    mp4: "assets/video/landing.mp4"
-    webm: "assets/video/landing.webm"
-    width: 520
-    height: 694
-    alt: "Concept animation: an amber ViaPuck settles into place, a pharmacy pill bottle lowers onto it, and the ViaPuck slims to the bottle's width."
+  # THE LANDING ANIMATION. Built on the page from see-through renderings (assets/img/land/): the
+  # ViaPuck appears, the bottle lowers onto it, the cap comes off, pills are removed and the app shows
+  # each removal. It plays for every visitor, and again whenever the page is back at the top.
+  scene_alt: "Concept animation: an amber ViaPuck appears and a pharmacy pill bottle lowers onto it. The cap comes off, one pill and then two more are removed, and the ViaDose app shows each removal."
+  scroll_cue: "Scroll"
   caption: "Concept rendering of the ViaPuck, with the ViaDose app (sample data)."
   phone:                                                           # The small phone beside the picture. Sample data.
     app: "ViaDose"
     bottle: "Bottle 07"
     banner_from: "ViaDose · now"
-    banner_text: "Morning dose left the bottle"
-    banner_detail: "Bottle 07 · 8:05 AM"
     today: "Today"
     rows:                                                          # look: "good" (green tick), "plain" (white) or "check" (amber).
       - { look: "plain", mark: "✓", title: "ViaPuck ready", detail: "8:00 AM" }
-      - { look: "good", mark: "✓", title: "Morning dose left the bottle", detail: "8:05 AM" }
+      - { look: "plain", mark: "·", title: "Morning dose", detail: "Scheduled 8:00 AM" }
       - { look: "plain", mark: "·", title: "Evening dose", detail: "Scheduled 8:00 PM" }
     shared: "Shared with"
     people:
       - { initial: "D", name: "Daughter", detail: "Gets alerts" }
       - { initial: "D", name: "Day program staff", detail: "Gets alerts" }
+    alerts:                                                        # The two alerts in the animation, in order: after one pill, then after two more.
+      - { text: "1 pill removed", detail: "Bottle 07 · 8:05 AM" }
+      - { text: "2 pills removed", detail: "Bottle 07 · 8:06 AM" }
+    history_title: "History"                                       # The screen the second alert opens.
+    history:
+      - { look: "good", mark: "2", title: "2 pills removed", detail: "8:06 AM" }
+      - { look: "good", mark: "1", title: "1 pill removed", detail: "8:05 AM" }
+      - { look: "plain", mark: "✓", title: "ViaPuck ready", detail: "8:00 AM" }
 
 # ---------------------------------------------------------------------------- How it works
 how:
   heading: "How it works"
-  lead: "Once a prescription is filled, the journey of a dose largely goes dark: it can be hard for family members and support staff to know whether a dose has left the bottle. Among new prescriptions that are filled, approximately 50% are taken incorrectly, particularly with regard to timing, dosage, frequency, and duration."   # The second sentence is a statistic. Keep it in its source's words (footnote 1).
-  footnote_label: "Footnote 1"
   sample_note: "One bottle, one day. Sample data."
+  agenda_label: "One day with the ViaPuck"                         # Above the day's four moments (phones).
   # One moment of the day per line. The pictures belong to the first four lines, in order;
   # a fifth line would show without a picture.
   stations:
@@ -167,6 +162,10 @@ how:
     days: ["M", "T", "W", "T", "F", "S", "S"]
     am: "AM"
     pm: "PM"
+    # Phones: the last moment shows the whole chain, from the ViaPuck to your phone to the person you share with.
+    chain_puck: "ViaPuck"
+    chain_yours: "Your phone"
+    chain_theirs: "Daughter's phone"
 
 # ---------------------------------------------------------------------------- Where the design is going
 # The pictures, from today's ViaPuck to the concept, then what comes next. Keep the word "Concept"
@@ -247,9 +246,9 @@ who:
       text: "And pharmacists: everyone who needs to know about a missed dose sooner than an incident report can tell them."
     - kicker: "5 · Around it all"
       title: "Pharmacy benefit managers and health plans"
-      text: "For them, the prospect is better medication adherence. In a study of people with four chronic conditions, “adherence was associated with significantly lower annual inpatient hospital days, ranging from 1.18 fewer days for dyslipidemia to 5.72 fewer days for congestive heart failure.”"   # The quote is the study's own words (footnote 2).
-      footnote: 2
-      footnote_label: "Footnote 2"
+      text: "For them, the prospect is better medication adherence. In a study of people with four chronic conditions, “adherence was associated with significantly lower annual inpatient hospital days, ranging from 1.18 fewer days for dyslipidemia to 5.72 fewer days for congestive heart failure.”"   # The quote is the study's own words (footnote 1).
+      footnote: 1
+      footnote_label: "Footnote 1"
   map:                                                             # Words on the map. The map is a picture: the steps above carry the meaning.
     person: "The person taking the medication"
     caregivers: "Caregivers"
@@ -257,6 +256,14 @@ who:
     network: ["Nurses", "Care managers", "Prescribers and pharmacists"]
     centers: ["Caregiver centers", "Caregiver training programs"]
     payers: ["Pharmacy benefit managers", "Health plans"]
+    viadose: "ViaDose"                                             # Phones: the ViaDose node beside the person.
+    icons: ["Person", "Family", "Support staff", "Nurses, care managers", "Pharmacists", "Health plans"]   # Phones: the row of party icons, in this order.
+    notes:                                                         # Phones and the closing montage: sample alerts that pop up beside the ViaDose node, one per pulse. Sample data.
+      - { title: "Morning dose left the bottle", text: "Bottle 07 · 8:05 AM" }
+      - { title: "1 pill removed", text: "Bottle 12 · 9:30 AM" }
+      - { title: "2 pills removed", text: "Bottle 03 · 1:15 PM" }
+      - { title: "Dose check needed", text: "Bottle 07 · 8:00 PM dose has not left yet" }
+    replies: ["Call", "Text", "Check-in", "Review"]                # What flows back to the person, one per pulse, in this order: from the caregivers, the nurses, the care managers, the prescribers and pharmacists.
 
 # ---------------------------------------------------------------------------- The pilot
 # The Center's figures, quotes and proposal text are used with the Center's approval.
@@ -266,7 +273,14 @@ pilot:
   eyebrow: "The pilot"
   heading: "Every Dose, Every <em>Door</em>"
   lead: "The Center for Disability Services' proposed pilot, in its own numbers and words."
-  cards:                                                           # look: "plain", "dark" or "quote". image: a cartoon, or "".
+  problem:                                                         # The problem the pilot answers. The second sentence is a statistic: keep it in its source's words (footnote 2).
+    label: "The problem"
+    text: "Once a prescription is filled, the journey of a dose largely goes dark: it can be hard for family members and support staff to know whether a dose has left the bottle. Among new prescriptions that are filled, approximately 50% are taken incorrectly, particularly with regard to timing, dosage, frequency, and duration."
+    footnote: 2
+    footnote_label: "Footnote 2"
+  zone_cards: "Swipe here: next card"                              # Phones: labels on the two scroll zones.
+  zone_doc: "Swipe here: read the proposal"
+  cards:                                                          # look: "plain", "dark" or "quote". image: a cartoon, or "".
     - look: "plain"
       kicker: "The pilot"
       big: "Every Dose, Every Door"
@@ -396,50 +410,64 @@ pilot:
 privacy:
   heading: "Privacy"
   points:
-    - title: "A weight sensor, not a camera."
+    - icon: "camera"                                             # icon: camera, share, bottle or shield (a simple line drawing).
+      title: "A weight sensor, not a camera."
       text: "The ViaPuck measures the bottle's weight and senses when the bottle is moved. It does not record images or sound."
-    - title: "Sharing is a choice."
+    - icon: "share"
+      title: "Sharing is a choice."
       text: "In the ViaDose app, family members and support staff can see a bottle's activity only after you approve sharing with them."
-    - title: "It senses the bottle, not the person."
+    - icon: "bottle"
+      title: "It senses the bottle, not the person."
       text: "The ViaPuck is designed to sense when a dose leaves the bottle. It cannot tell who took a dose out, or whether the dose was swallowed. It works alongside the family members and support staff who provide care. It does not replace them or the records they keep. It is not an emergency alert."
-    - title: "Health information stays out."
+    - icon: "shield"
+      title: "Health information stays out."
       text: "In our planned first pilot, each ViaPuck will carry only a code assigned by the care provider, and alerts will read like \"Dose check needed · Bottle 07\". No names, medication names or diagnoses go to ViaDose. Before we handle any health information, a HIPAA business associate agreement and a security risk analysis come first. For our long-term platform, we are working with Troy Web Consulting, a Capital Region firm that has built HIPAA-compliant remote patient monitoring software."
 
 # ---------------------------------------------------------------------------- Company milestones
 # One milestone per line, oldest first. when: the date as shown (house rule 10: a month only
 # when it is on record). Pictures sit at a fixed height, side by side.
 # position (for a picture): "center" or "top" (keeps faces in view when the picture is cropped).
+# page: on phones the milestones show a few at a time; milestones with the same page number share a screen.
+# pages: the short labels on the phone timeline, one per page.
 about:
   eyebrow: "About"
   heading: "Company <em>milestones</em>"
+  pages: ["2024–25", "2026", "Jul 2026", "Nov 2026", "Pilot"]
   intro: "ViaDose, Inc. is an engineering company in Troy, New York. We design and build the ViaPuck and the ViaDose app ourselves, for people who take medications and for the family members and support staff who help them."
   milestones:
     - when: "2024"
+      page: 1
       title: "First proof of concept."
       text: ""
     - when: "Spring 2025"
+      page: 1
       title: "NSF I-Corps at RPI."
       text: "We took part in RPI's NSF I-Corps cohort in spring 2025, with I-Corps mentors Prof. Clint Ballinger and Prof. Jason Kuruzovich of RPI. Our customer discovery has since grown to more than 100 conversations with clinicians, pharmacies, health-technology companies and caregivers."
       badge: { show: true, title: "NSF I-Corps", text: "RPI I-Corps cohort, 2025" }
     - when: "2026"
+      page: 2
       title: "RPI Ignite Activator."
       text: "Startup program, 2026."
     - when: "2026"
+      page: 2
       title: "Business Plan Grand Prize."
       text: "$7,500, RPI Severino Center, 2026."
       pictures:
         - { show: true, src: "assets/img/severino-grand-prize.jpg", width: 338, height: 600, position: "center", alt: "Ammar Barbee holding the $7,500 Business Plan Grand Prize check from RPI's Severino Center, with three people from the center.", caption: "Accepting the Business Plan Grand Prize at RPI's Severino Center, 2026." }
     - when: "2026"
+      page: 2
       title: "Rensselaer Venture Internship Program."
       text: "Award to our founding engineer, 2026."
       pictures:
         - { show: true, src: "assets/img/pol-del-castillo.jpg", width: 480, height: 480, position: "top", alt: "Pol del Castillo.", caption: "Pol del Castillo, Founding Engineer." }
     - when: "July 2026"
+      page: 3
       title: "ViaDose, Inc. incorporated. Entrepreneur-in-Residence at Tech Valley Center of Gravity."
       text: "Our home: Tech Valley Center of Gravity, in the Quackenbush building in Troy."
       pictures:                                                    # logo: an organization's logo, shown in a small white box on the picture.
         - { show: true, src: "assets/img/tvcog-building.jpg", width: 274, height: 184, position: "center", alt: "The building that houses Tech Valley Center of Gravity, on a street corner in downtown Troy.", caption: "Tech Valley Center of Gravity, Troy, New York.", logo: "assets/img/logo-tvcog.png", logo_width: 470, logo_height: 120, logo_alt: "Tech Valley Center of Gravity" }
     - when: "November 2026"
+      page: 4
       title: "Caregiver Nation Summit and Capitol Hill."
       text: "In November 2026 we attended the Caregiver Nation Summit in Washington, DC, and joined advocacy meetings on Capitol Hill on behalf of the National Alliance for Caregiving, including one with Rep. Paul Tonko of New York and his staff."
       more: "Caregiving leaders who have offered us their support informally include Rita Choula, Senior Director of Caregiving at the AARP Public Policy Institute; Havi Nguyen, founder and CEO of Abby Care; and Gaby Naranjo, who directs a caregiver center at Northwell Health."
@@ -448,6 +476,7 @@ about:
         - { show: true, src: "assets/img/summit-havi.jpg", width: 450, height: 600, position: "center", alt: "Pol del Castillo, Havi Nguyen and Ammar Barbee in front of the Caregiver Nation Summit backdrop.", caption: "With Havi Nguyen of Abby Care at the Caregiver Nation Summit, November 2026." }
         - { show: false, src: "assets/img/summit-team.jpg", width: 450, height: 600, position: "center", alt: "Ammar Barbee and Pol del Castillo in front of the Caregiver Nation Summit backdrop.", caption: "At the Caregiver Nation Summit, Washington, DC." }   # Off for now. Put summit-team.jpg in assets/img/ before switching it on.
     - when: "2026"
+      page: 5
       title: "The technology for a proposed pilot."
       text: "The Center for Disability Services serves about 10,000 people across seven counties in upstate New York. ViaDose provides the technology for its proposed pilot, Every Dose, Every Door."
 
@@ -504,8 +533,6 @@ team:
 # organization's logo is added, with the organization's OK.
 supporters:
   label: "Supporters and partners"
-  pause: "Pause scrolling"
-  play: "Play scrolling"
   partners:                                                        # logo: a file in assets/img/, or "" to show the name. With a logo, give its width and height in pixels.
     - { name: "Center for Disability Services · HII-Tech", logo: "" }
     - { name: "Rensselaer Polytechnic Institute", logo: "assets/img/logo-rpi.png", width: 199, height: 120 }
@@ -540,10 +567,10 @@ footer:
   accessibility: "We want this website to work for everyone. If something does not, tell us at"   # The contact email is added after this line.
   sources_label: "Sources"
   sources:                                                         # Numbered in this order; the numbers match the footnote marks on the page (see FOOTNOTES at the top).
-    - text: "Neiman AB, Ruppar T, Ho M, et al. CDC Grand Rounds: Improving Medication Adherence for Chronic Disease Management — Innovations and Opportunities. MMWR Morb Mortal Wkly Rep 2017;66(45):1248–1251."
-      url: "https://www.cdc.gov/mmwr/volumes/66/wr/mm6645a2.htm"
     - text: "Roebuck MC, Liberman JN, Gemmill-Toyama M, Brennan TA. Medication Adherence Leads To Lower Health Care Use And Costs Despite Increased Drug Spending. Health Affairs 2011;30(1):91–99."
       url: "https://doi.org/10.1377/hlthaff.2009.1087"
+    - text: "Neiman AB, Ruppar T, Ho M, et al. CDC Grand Rounds: Improving Medication Adherence for Chronic Disease Management — Innovations and Opportunities. MMWR Morb Mortal Wkly Rep 2017;66(45):1248–1251."
+      url: "https://www.cdc.gov/mmwr/volumes/66/wr/mm6645a2.htm"
     - text: "Centers for Disease Control and Prevention. FastStats: Medication Safety Data. April 17, 2024."
       url: "https://www.cdc.gov/medication-safety/data-research/facts-stats/index.html"
   source_back: "Back to text"

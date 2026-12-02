@@ -14,7 +14,7 @@
 <link rel="canonical" href="{{ c.meta.url | escape }}">
 <meta name="theme-color" content="#f8f7f4">
 <meta name="color-scheme" content="light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -99,29 +99,43 @@
       <div class="landing-copy">
         <p class="eyebrow">{{ h.eyebrow | escape }}</p>
         <h1 id="hero-h">{{ h.title }}</h1>
-        <p class="lead">{{ h.lead | escape }}</p>
-        <p class="land-proof"><span class="proof-dot" aria-hidden="true"></span><span>{{ h.partner | escape }}</span></p>
-        <div class="actions">
-          <a class="btn btn-dark" href="#contact">{{ h.button_primary | escape }}</a>
-          <a class="btn btn-outline" href="#how">{{ h.button_secondary | escape }}</a>
+        <div class="land-more">
+          <p class="lead">{{ h.lead | escape }}</p>
+          <p class="land-proof"><span class="proof-dot" aria-hidden="true"></span><span>{{ h.partner | escape }}</span></p>
+          <div class="actions">
+            <a class="btn btn-dark" href="#contact">{{ h.button_primary | escape }}</a>
+            <a class="btn btn-outline" href="#how">{{ h.button_secondary | escape }}</a>
+          </div>
         </div>
         <p class="status"><span class="status-dot" aria-hidden="true"></span>{{ h.status | escape }}</p>
       </div>
       <figure class="land-fig">
-        <div class="land-art">
-          {%- comment %} The animation plays once, muted, for every visitor, and stops on the concept (under 5 seconds, so it needs no pause button). The still picture is kept for when the animation is switched off. {% endcomment %}
-          {%- assign hv = h.video %}
-          {%- if hv.show %}
-          <video class="land-video" autoplay muted playsinline preload="auto" width="{{ hv.width }}" height="{{ hv.height }}" aria-label="{{ hv.alt | escape }}">
-            <source src="{{ hv.mp4 | escape }}" type="video/mp4">
-            <source src="{{ hv.webm | escape }}" type="video/webm">
-          </video>
-          {%- endif %}
-          <img class="land-img{% if hv.show %} has-video{% endif %}" src="{{ h.image | escape }}" alt="{{ h.image_alt | escape }}" width="{{ h.image_width }}" height="{{ h.image_height }}">
-          {%- assign ph = h.phone %}
-          <div class="land-phone" aria-hidden="true">
-            <div class="ph"><div class="ph-screen has-banner">
-              <div class="ph-banner"><span class="ph-banner-from"><i class="ico"></i>{{ ph.banner_from | escape }}</span><span class="ph-banner-text">{{ ph.banner_text | escape }}</span><span>{{ ph.banner_detail | escape }}</span></div>
+        {%- comment %} The landing animation, built from see-through renderings (assets/img/land/) and the app.
+             One 16-second run (timings in story.css, "The landing scene"); every layer's resting style is the
+             last frame, so without animation it is a still of the end. It plays again whenever the page is back
+             at the top. The closing montage reuses it on a loop. {% endcomment %}
+        {%- assign ph = h.phone %}
+        {%- capture scene %}
+          <div class="ls-view">
+            <div class="ls-cam">
+              <div class="ls-stage">
+                <img class="ls-pshadow" src="assets/img/land/puckshadow.webp" alt="" width="780" height="1041">
+                <img class="ls-shadow" src="assets/img/land/shadow.webp" alt="" width="780" height="1041">
+                <div class="ls-hold">
+                  <img class="ls-puck" src="assets/img/land/puck.webp" alt="" width="780" height="1041">
+                  <div class="ls-vial">
+                    <img class="ls-bottle" src="assets/img/land/bottle.webp" alt="" width="780" height="1041">
+                    <span class="ls-cap"><span class="ls-cap-face"></span></span>
+                  </div>
+                </div>
+                <img class="ls-pill ls-p1" src="assets/img/land/pill.webp" alt="" width="66" height="35">
+                <img class="ls-pill ls-p2" src="assets/img/land/pill.webp" alt="" width="66" height="35">
+                <img class="ls-pill ls-p3" src="assets/img/land/pill.webp" alt="" width="66" height="35">
+              </div>
+            </div>
+          </div>
+          <div class="ls-phone"><div class="ph"><div class="ph-screen">
+            <div class="ls-base">
               <div class="ph-top"><i class="ico"></i><b>{{ ph.app | escape }}</b><span>{{ ph.bottle | escape }}</span></div>
               <p class="ph-h">{{ ph.today | escape }}</p>
               {%- for r in ph.rows %}
@@ -131,8 +145,23 @@
               {%- for p in ph.people %}
               <div class="ph-row is-plain"><span class="ph-mark">{{ p.initial | escape }}</span><span><b>{{ p.name | escape }}</b>{{ p.detail | escape }}</span></div>
               {%- endfor %}
-            </div></div>
-          </div>
+            </div>
+            <div class="ls-hist">
+              <div class="ph-top"><i class="ico"></i><b>{{ ph.history_title | escape }}</b><span>{{ ph.bottle | escape }}</span></div>
+              <p class="ph-h">{{ ph.today | escape }}</p>
+              {%- for r in ph.history %}
+              <div class="ph-row is-{{ r.look | escape }}"><span class="ph-mark">{{ r.mark | escape }}</span><span><b>{{ r.title | escape }}</b>{{ r.detail | escape }}</span></div>
+              {%- endfor %}
+            </div>
+            {%- for al in ph.alerts %}
+            <div class="ph-banner ls-ban ls-ban{{ forloop.index }}"><span class="ph-banner-from"><i class="ico"></i>{{ ph.banner_from | escape }}</span><span class="ph-banner-text">{{ al.text | escape }}</span><span>{{ al.detail | escape }}</span></div>
+            {%- endfor %}
+            <span class="ls-tap"></span>
+          </div></div></div>
+        {%- endcapture %}
+        <div class="land-art ls" role="img" aria-label="{{ h.scene_alt | escape }}">
+          {{ scene }}
+          <p class="ls-cue" aria-hidden="true"><span>{{ h.scroll_cue | escape }}</span></p>
         </div>
         <figcaption>{{ h.caption | escape }}</figcaption>
       </figure>
@@ -146,11 +175,11 @@
       <div class="st-stage wrap">
         <div class="section-head">
           <h2 id="how-h">{{ w.heading | escape }}</h2>
-          <p class="lead">{{ w.lead | escape }}<sup class="fn-ref"><a href="#fn1" id="fnref1" aria-label="{{ w.footnote_label | escape }}">1</a></sup></p>
         </div>
         <p class="st-note"><span class="st-label" aria-hidden="true">{{ c.header.nav_how | escape }} · </span>{{ w.sample_note | escape }}</p>
         <div class="st-body">
           <div class="st-timeline" aria-hidden="true">
+            <p class="st-agenda-h">{{ w.agenda_label | escape }}</p>
             <span class="st-marker"></span>
             <ol class="st-track">
               {%- for s in w.stations %}
@@ -335,6 +364,63 @@
   <ellipse cx="44" cy="342" rx="6.5" ry="9" transform="rotate(32 44 342)" fill="#dba47f"/>
 </svg></div></div>
               </div>
+              {%- comment %} Phones only: the whole chain in one view. The ViaPuck reports, your phone gets it, and the person you share with is told, carried by the teal ViaDose pulse. {% endcomment %}
+              <div class="art-chain" aria-hidden="true">
+                <svg class="ch-pulse" viewBox="0 0 343 285" width="343" height="285" focusable="false">
+                  <circle class="ch-rip" cx="58" cy="222" r="10"/><circle class="ch-rip" cx="58" cy="222" r="18"/><circle class="ch-rip" cx="58" cy="222" r="26"/>
+                  <path class="ch-glow" d="M66 198C74 150 86 112 106 98"/><path class="ch-dots" d="M66 198C74 150 86 112 106 98"/><path class="ch-arrow" d="M96 95l11 2-5 10"/>
+                  <path class="ch-glow" d="M200 66C214 46 228 42 243 46"/><path class="ch-dots" d="M200 66C214 46 228 42 243 46"/><path class="ch-arrow" d="M233 39l11 7-10 6"/>
+                  <rect class="ch-ring" x="108" y="10" width="93" height="160" rx="18"/><rect class="ch-ring" x="242" y="-4" width="93" height="160" rx="18"/>
+                </svg>
+                <svg class="ch-bottle" viewBox="120 110 260 290" width="100" height="112" focusable="false">
+  <ellipse cx="240" cy="373" rx="112" ry="6" fill="#3c3489" fill-opacity=".14"/>
+  <rect x="150" y="344" width="180" height="28" rx="12" fill="url(#g-puck)"/>
+  <rect x="150" y="344" width="180" height="28" rx="12" fill="url(#g-puck-shade)"/>
+  <circle cx="308" cy="366" r="9" fill="url(#g-led)"/><circle cx="308" cy="366" r="2.6" fill="#ffffff"/>
+  <rect x="181" y="168" width="118" height="176" rx="12" fill="url(#g-amber)"/>
+  <rect x="181" y="264" width="118" height="68" fill="url(#g-paper)"/>
+  <rect x="196" y="278" width="64" height="8" rx="4" fill="#afa9ec"/><rect x="196" y="294" width="86" height="8" rx="4" fill="#dcd8ee"/>
+  <rect x="172" y="130" width="136" height="42" rx="9" fill="url(#g-cap)"/>
+                </svg>
+                <div class="ch-ph ch-yours"><div class="ph"><div class="ph-screen">
+                  <div class="ph-top"><i class="ico"></i><b>{{ a.app | escape }}</b><span>{{ a.bottle | escape }}</span></div>
+                  <p class="ph-h">{{ a.evening_today | escape }}</p>
+                  <div class="ph-row is-good"><span class="ph-mark">✓</span><span><b>{{ a.left | escape }}</b>{{ a.left_time | escape }}</span></div>
+                  <div class="ph-row is-check"><span class="ph-mark">!</span><span><b>{{ a.check | escape }}</b>{{ a.check_detail | escape }}</span></div>
+                  <p class="ph-h">{{ c.hero.phone.shared | escape }}</p>
+                  {%- for p in c.hero.phone.people %}
+                  <div class="ph-row is-plain"><span class="ph-mark">{{ p.initial | escape }}</span><span><b>{{ p.name | escape }}</b>{{ p.detail | escape }}</span></div>
+                  {%- endfor %}
+                </div></div></div>
+                <svg class="ch-toon ch-elder" viewBox="0 0 80 72" width="78" height="70" focusable="false">
+                  <path d="M12 72c0-16 12-26 28-26s28 10 28 26z" fill="#534ab7"/><rect x="34" y="37" width="12" height="11" rx="4" fill="#d9a17a"/>
+                  <circle cx="40" cy="26" r="13" fill="#d9a17a"/><path d="M26.5 25c0-10 6-15.5 13.5-15.5S53.5 15 53.5 25c-3-5-7.5-7.2-13.5-7.2S29.5 20 26.5 25z" fill="#ece9e2"/>
+                  <path d="M26.6 24.5c-1.8 1.5-1.8 5 .4 6.5M53.4 24.5c1.8 1.5 1.8 5-.4 6.5" stroke="#ece9e2" stroke-width="3" fill="none" stroke-linecap="round"/>
+                  <circle cx="35" cy="27" r="3.3" fill="none" stroke="#3c3489" stroke-width="1.4"/><circle cx="45" cy="27" r="3.3" fill="none" stroke="#3c3489" stroke-width="1.4"/>
+                  <path d="M38.3 27h3.4" stroke="#3c3489" stroke-width="1.2"/><path d="M36 34c2.6 1.6 5.4 1.6 8 0" stroke="#8a4f2c" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+                  <rect x="58" y="43" width="9" height="13" rx="2" fill="#d6eef7" stroke="#8fb9cc" stroke-width="1"/><path d="M59 47h7" stroke="#9fd0e6" stroke-width="2.4"/>
+                  <circle cx="62.5" cy="57" r="4.6" fill="#d9a17a"/><circle cx="20" cy="52" r="4.4" fill="#d9a17a"/>
+                  <rect x="16.5" y="44" width="7" height="3.6" rx="1.8" fill="#fff" stroke="#c9c3b5" stroke-width=".8"/>
+                </svg>
+                <div class="ch-ph ch-theirs"><div class="ph"><div class="ph-screen has-banner">
+                  <div class="ph-banner"><span class="ph-banner-from"><i class="ico"></i>{{ a.morning_from | escape }}</span><span class="ph-banner-text">{{ a.check | escape }}</span><span>{{ a.bottle | escape }} · {{ s.time | escape }} {{ s.ampm | escape }}</span></div>
+                  <p class="ph-h">{{ a.evening_today | escape }}</p>
+                  <div class="ph-row is-check"><span class="ph-mark">!</span><span><b>{{ a.check | escape }}</b>{{ a.check_detail | escape }}</span></div>
+                </div></div></div>
+                <svg class="ch-toon ch-kid" viewBox="0 0 80 72" width="78" height="70" focusable="false">
+                  <path d="M14 72c0-15 11-25 26-25s26 10 26 25z" fill="#2f9e6a"/><rect x="35" y="37" width="10" height="11" rx="4" fill="#a86b44"/>
+                  <path d="M27 24c0-9 6-14 13-14s13 5 13 14v7H27z" fill="#2a1a12"/><circle cx="40" cy="26" r="12" fill="#a86b44"/>
+                  <path d="M28 23c2-7 7-10 12-10s10 3 12 10c-4-3-8-4.2-12-4.2S32 20 28 23z" fill="#2a1a12"/>
+                  <path d="M51.5 17c7 1 9.5 8 7 15" stroke="#2a1a12" stroke-width="5" fill="none" stroke-linecap="round"/>
+                  <path d="M35 29.5h3M42 29.5h3" stroke="#2a1a12" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M37.5 34c1.6 1 3.4 1 5 0" stroke="#5e3218" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+                  <rect x="33" y="48" width="14" height="21" rx="2.6" fill="#1d1b26"/><rect x="35" y="50.5" width="10" height="15" rx="1.2" fill="#9ee6dd"/>
+                  <circle cx="32.5" cy="59" r="4.2" fill="#a86b44"/><circle cx="47.5" cy="59" r="4.2" fill="#a86b44"/>
+                </svg>
+                <span class="ch-lab ch-lab1">1 · {{ a.chain_puck | escape }}</span>
+                <span class="ch-lab ch-lab2">2 · {{ a.chain_yours | escape }}</span>
+                <span class="ch-lab ch-lab3">3 · {{ a.chain_theirs | escape }}</span>
+              </div>
               {%- endcase %}
             </li>
             {%- endfor %}
@@ -442,6 +528,70 @@
             {%- endfor %}
           </div>
         </div>
+        {%- comment %} Phones only: the same map drawn tall. ViaDose is its own teal node beside the person; its pulse runs to each party as it joins, and the parties ripple back. Drawn on a 343 x 404 grid; positions live in story.css. {% endcomment %}
+        {%- capture map_phone %}
+        <div class="mp">
+          <span class="mp-ring"></span>
+          <svg class="mp-links" viewBox="0 0 343 404" width="343" height="404" focusable="false">
+            <line class="mp-glow mp-src" x1="252" y1="330" x2="171" y2="250"/><line class="mp-line mp-src" x1="252" y1="330" x2="171" y2="250"/>
+            <line class="mp-glow mp-a" x1="171" y1="250" x2="171" y2="98"/><line class="mp-line mp-a" x1="171" y1="250" x2="171" y2="98"/>
+            <line class="mp-glow mp-b" x1="171" y1="250" x2="46" y2="236"/><line class="mp-glow mp-b" x1="171" y1="250" x2="296" y2="206"/><line class="mp-glow mp-b" x1="171" y1="250" x2="90" y2="336"/>
+            <line class="mp-glow mp-b" x1="171" y1="98" x2="42" y2="64"/><line class="mp-glow mp-b" x1="171" y1="98" x2="300" y2="64"/>
+            <line class="mp-line mp-b" x1="171" y1="250" x2="46" y2="236"/><line class="mp-line mp-b" x1="171" y1="250" x2="296" y2="206"/><line class="mp-line mp-b" x1="171" y1="250" x2="90" y2="336"/>
+            <line class="mp-line mp-b mp-c" x1="171" y1="98" x2="42" y2="64"/><line class="mp-line mp-b mp-c" x1="171" y1="98" x2="300" y2="64"/>
+            <line class="mp-dots mp-d1" x1="252" y1="330" x2="171" y2="250"/>
+            <line class="mp-dots mp-d2" x1="171" y1="250" x2="171" y2="98"/>
+            <line class="mp-dots mp-d4" x1="171" y1="250" x2="46" y2="236"/><line class="mp-dots mp-d4" x1="171" y1="250" x2="296" y2="206"/><line class="mp-dots mp-d4" x1="171" y1="250" x2="90" y2="336"/>
+            <line class="mp-dots mp-d4" x1="171" y1="98" x2="42" y2="64"/><line class="mp-dots mp-d4" x1="171" y1="98" x2="300" y2="64"/>
+            <line class="mp-dots mp-back" x1="46" y1="236" x2="171" y2="250"/><line class="mp-dots mp-back" x1="296" y1="206" x2="171" y2="250"/><line class="mp-dots mp-back" x1="90" y1="336" x2="171" y2="250"/>
+            <line class="mp-dots mp-back mp-ba" x1="171" y1="98" x2="171" y2="250"/><line class="mp-dots mp-back" x1="42" y1="64" x2="171" y2="98"/><line class="mp-dots mp-back" x1="300" y1="64" x2="171" y2="98"/>
+          </svg>
+          <span class="mp-care"><span class="mp-care-disc"></span><b>{{ m.caregivers | escape }}</b></span>
+          {%- for t in m.care %}
+          <span class="mp-sub mp-sub{{ forloop.index }}">{{ t | escape }}</span>
+          {%- endfor %}
+          <span class="mp-person">{{ m.person | escape }}</span>
+          <span class="mp-vd"><span class="mp-vd-ring"></span><img src="icon-192.png" alt="" width="40" height="40"></span>
+          <span class="mp-vd-lab">{{ m.viadose | escape }}</span>
+          <span class="mp-notes">
+            {%- for n in m.notes %}
+            <span class="mp-note mp-note{{ forloop.index }}"><img src="icon-192.png" alt="" width="18" height="18"><span><b>{{ n.title | escape }}</b>{{ n.text | escape }}</span></span>
+            {%- endfor %}
+          </span>
+          {%- comment %} What flows back to the person, one per pulse: a call from the caregivers, a text from the nurses, a check-in from the care managers, a review from the prescribers and pharmacists. {% endcomment %}
+          {%- for r in m.replies %}
+          <span class="mp-reply mp-r{{ forloop.index }}"><span class="mp-rin"><svg viewBox="0 0 24 24" width="12" height="12" focusable="false">
+            {%- case forloop.index %}
+            {%- when 1 %}<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>
+            {%- when 2 %}<path d="M4 5h16v11H9l-5 4z"/>
+            {%- when 3 %}<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/>
+            {%- else %}<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>
+            {%- endcase %}</svg>{{ r | escape }}</span></span>
+          {%- endfor %}
+          {%- for t in m.network %}
+          <span class="mp-sat mp-n{{ forloop.index }}">{{ t | escape }}</span>
+          {%- endfor %}
+          {%- for t in m.centers %}
+          <span class="mp-sat mp-cen mp-k{{ forloop.index }}">{{ t | escape }}</span>
+          {%- endfor %}
+          <span class="mp-payer mp-p1">{{ m.payers[0] | escape }}</span>
+          <span class="mp-payer mp-p2">{{ m.payers[1] | escape }}</span>
+        </div>
+        {%- endcapture %}
+        <div class="map-ph" aria-hidden="true">{{ map_phone }}</div>
+        <div class="who-icons" aria-hidden="true">
+          {%- for name in m.icons %}
+          <span class="wi wi{{ forloop.index }}"><svg viewBox="0 0 24 24" width="24" height="24" focusable="false">
+            {%- case forloop.index %}
+            {%- when 1 %}<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/>
+            {%- when 2 %}<circle cx="9" cy="8" r="3"/><circle cx="16.5" cy="10" r="2.3"/><path d="M3.5 20c0-3.3 2.5-6 5.5-6s5.5 2.7 5.5 6"/><path d="M13.6 20c.3-2.6 1.5-4.3 2.9-4.3s2.6 1.7 2.9 4.3"/>
+            {%- when 3 %}<circle cx="12" cy="7.5" r="3.2"/><path d="M5.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/><rect x="10" y="15.6" width="4" height="2.8" rx=".6"/>
+            {%- when 4 %}<path d="M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5z"/>
+            {%- when 5 %}<path d="M7.2 16.8a3.6 3.6 0 0 1 0-5.1l4.5-4.5a3.6 3.6 0 0 1 5.1 5.1l-4.5 4.5a3.6 3.6 0 0 1-5.1 0z"/><path d="M9.5 9.4l5.1 5.1"/>
+            {%- else %}<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>
+            {%- endcase %}</svg>{{ name | escape }}</span>
+          {%- endfor %}
+        </div>
       </div>
     </div>
   </section>
@@ -449,13 +599,26 @@
   {%- assign pl = c.pilot %}
   {%- assign ex = c.pilot.excerpt %}
   <section class="pilot" id="pilot" aria-labelledby="pilot-h">
+    <div class="pilot-stage">
     <div class="wrap section-head">
       <p class="eyebrow">{{ pl.eyebrow | escape }}</p>
       <h2 id="pilot-h">{{ pl.heading }}</h2>
       <p class="lead">{{ pl.lead | escape }}</p>
     </div>
+    {%- assign pp = pl.problem %}
+    <div class="wrap pilot-problem">
+      <div class="pp-card">
+        <p class="pp-label">{{ pp.label | escape }}</p>
+        <p class="pp-text">{{ pp.text | escape }}<sup class="fn-ref"><a href="#fn{{ pp.footnote }}" id="fnref{{ pp.footnote }}" aria-label="{{ pp.footnote_label | escape }}">{{ pp.footnote }}</a></sup></p>
+      </div>
+    </div>
     <div class="wrap pilot-body">
       <div class="ev-col">
+        <span class="zone zone-cards" aria-hidden="true">{{ pl.zone_cards | escape }}</span>
+        {%- comment %} Phones: the problem leads the cards, and the two scroll up together through the pilot card (the
+             problem above is hidden there; this copy carries its footnote link). Elsewhere the feed changes nothing. {% endcomment %}
+        <div class="ev-feed">
+        <div class="ev-problem pp-card"><p class="pp-label">{{ pp.label | escape }}</p><p class="pp-text">{{ pp.text | escape }}<sup class="fn-ref"><a href="#fn{{ pp.footnote }}" aria-label="{{ pp.footnote_label | escape }}">{{ pp.footnote }}</a></sup></p></div>
         <ol class="ev-cards" role="list">
           {%- for k in pl.cards %}
           <li class="ev-card ev-{{ k.look | escape }}">
@@ -499,9 +662,12 @@
           </li>
           {%- endfor %}
         </ol>
+        </div>
       </div>
       <div class="ev-doc">
+        <span class="zone zone-doc" aria-hidden="true">{{ pl.zone_doc | escape }}</span>
         <h3 class="doc-label">{{ ex.label | escape }}</h3>
+        <div class="doc-track">
         {%- for page in (1..ex.pages) %}
         <div class="page">
           <p class="run"><span>{{ ex.running_head | escape }}</span><span>{{ ex.running_note | escape }}</span></p>
@@ -555,7 +721,9 @@
           <p class="p-num" aria-hidden="true">{{ page }}</p>
         </div>
         {%- endfor %}
+        </div>
       </div>
+    </div>
     </div>
   </section>
 
@@ -564,12 +732,22 @@
       <div class="panel on-dark">
         <h2 id="privacy-h">{{ c.privacy.heading | escape }}</h2>
         <div class="points">
+          <div class="pv-list">
           {%- for point in c.privacy.points %}
           <div class="point">
+            <svg class="pv-ico" viewBox="0 0 70 70" width="56" height="56" aria-hidden="true" focusable="false">
+              {%- case point.icon %}
+              {%- when "camera" %}<rect x="10" y="22" width="46" height="34" rx="7"/><path d="M24 22l4-7h14l4 7"/><circle cx="33" cy="39" r="9"/><path d="M8 64L62 10"/>
+              {%- when "share" %}<circle cx="18" cy="20" r="7"/><path d="M6 44c0-7 5-12 12-12s12 5 12 12"/><circle cx="52" cy="20" r="7"/><path d="M40 44c0-7 5-12 12-12s12 5 12 12"/><rect x="22" y="52" width="26" height="12" rx="6"/><circle cx="42" cy="58" r="4"/>
+              {%- when "bottle" %}<rect x="22" y="8" width="26" height="9" rx="2"/><rect x="24" y="17" width="22" height="34" rx="3"/><path d="M28 30h14M28 37h10"/><rect x="16" y="53" width="38" height="9" rx="4"/>
+              {%- else %}<path d="M35 6l22 9v16c0 15-10 26-22 32-12-6-22-17-22-32V15z"/><rect x="26" y="32" width="18" height="14" rx="3"/><path d="M29 32v-5a6 6 0 0 1 12 0v5"/>
+              {%- endcase %}
+            </svg>
             <h3>{{ point.title | escape }}</h3>
             <p>{{ point.text | escape }}</p>
           </div>
           {%- endfor %}
+          </div>
         </div>
       </div>
     </div>
@@ -650,6 +828,62 @@
             </ol>
           </div>
         </div>
+        {%- comment %} Phones only: the milestones a page at a time (page in the content file). On a shared page each milestone is one row, its picture beside its words. {% endcomment %}
+        <div class="ms-ph">
+          <ol class="msp-tl" aria-hidden="true">
+            {%- for lbl in ab.pages %}
+            <li><span>{{ lbl | escape }}</span></li>
+            {%- endfor %}
+          </ol>
+          <ol class="msp-pages" role="list">
+            {%- for pg in (1..ab.pages.size) %}
+            {%- assign n = 0 %}
+            {%- for ms in ab.milestones %}{% if ms.page == pg %}{% assign n = n | plus: 1 %}{% endif %}{% endfor %}
+            <li class="msp-page{% if n > 1 %} msp-multi{% endif %}">
+              {%- for ms in ab.milestones %}
+              {%- if ms.page == pg %}
+              {%- assign has_badge = false %}{% if ms contains "badge" %}{% if ms.badge.show %}{% assign has_badge = true %}{% endif %}{% endif %}
+              <div class="msp-row">
+                {%- if n > 1 %}
+                {%- assign thumb = "" %}
+                {%- if ms contains "pictures" %}{% for pic in ms.pictures %}{% if pic.show and thumb == "" %}{% assign thumb = pic.src %}{% assign thumb_alt = pic.alt %}{% endif %}{% endfor %}{% endif %}
+                {%- if has_badge %}
+                <span class="msp-thumb msp-badge"><b>{{ ms.badge.title | escape }}</b>{{ ms.badge.text | escape }}</span>
+                {%- elsif thumb != "" %}
+                <img class="msp-thumb" src="{{ thumb | escape }}" alt="{{ thumb_alt | escape }}" width="104" height="104" loading="lazy">
+                {%- else %}
+                <span class="msp-thumb msp-year" aria-hidden="true">{{ ms.when | escape }}</span>
+                {%- endif %}
+                {%- else %}
+                <div class="msp-pics">
+                  {%- if has_badge %}
+                  <span class="msp-badge msp-big"><b>{{ ms.badge.title | escape }}</b>{{ ms.badge.text | escape }}</span>
+                  {%- endif %}
+                  {%- if ms contains "pictures" %}{% for pic in ms.pictures %}{% if pic.show %}
+                  <span class="msp-pic">
+                    <img class="pos-{{ pic.position | escape }}" src="{{ pic.src | escape }}" alt="{{ pic.alt | escape }}" width="{{ pic.width }}" height="{{ pic.height }}" loading="lazy">
+                    {%- if pic contains "logo" %}{% if pic.logo != "" %}<span class="logo-chip"><img src="{{ pic.logo | escape }}" alt="{{ pic.logo_alt | escape }}" width="{{ pic.logo_width }}" height="{{ pic.logo_height }}" loading="lazy"></span>{% endif %}{% endif %}
+                  </span>
+                  {%- endif %}{% endfor %}{% endif %}
+                </div>
+                {%- endif %}
+                <div class="msp-copy">
+                  <p class="msp-when">{{ ms.when | escape }}</p>
+                  <h3>{{ ms.title | escape }}</h3>
+                  {%- if ms.text != "" %}
+                  <p>{{ ms.text | escape }}</p>
+                  {%- endif %}
+                  {%- if ms contains "more" %}
+                  <p>{{ ms.more | escape }}</p>
+                  {%- endif %}
+                </div>
+              </div>
+              {%- endif %}
+              {%- endfor %}
+            </li>
+            {%- endfor %}
+          </ol>
+        </div>
       </div>
     </div>
   </section>
@@ -710,8 +944,6 @@
       <h2 class="eyebrow" id="supporters-h">{{ sp.label | escape }}</h2>
     </div>
     <div class="marquee-wrap">
-      <input class="toggle-check strip-pause" type="checkbox" id="strip-pause" aria-label="{{ sp.pause | escape }}">
-      <input class="toggle-check strip-play" type="checkbox" id="strip-play" aria-label="{{ sp.play | escape }}">
       <div class="marquee">
         {%- for copy in (1..2) %}
         <ul class="marquee-track{% if copy == 2 %} marquee-copy{% endif %}" role="list"{% if copy == 2 %} aria-hidden="true"{% endif %}>
@@ -721,8 +953,27 @@
         </ul>
         {%- endfor %}
       </div>
-      <label class="toggle strip-toggle strip-toggle-pause" for="strip-pause" aria-hidden="true">{{ sp.pause | escape }}</label>
-      <label class="toggle strip-toggle strip-toggle-play" for="strip-play" aria-hidden="true">{{ sp.play | escape }}</label>
+      {%- comment %} Phones only: staggered rows of smaller tiles drifting in alternating directions. {% endcomment %}
+      {%- comment %} Two rows until there are nine or more partners, so no row is short enough to show the same tile twice at once. {% endcomment %}
+      {%- assign mq_rows = 3 %}
+      {%- if sp.partners.size < 9 %}{% assign mq_rows = 2 %}{% endif %}
+      {%- assign mq_last = mq_rows | minus: 1 %}
+      <div class="mq-ph">
+        {%- for row in (0..mq_last) %}
+        <div class="mq-row mq-row{{ row | plus: 1 }}">
+          {%- for copy in (1..2) %}
+          <ul class="mq-track" role="list"{% if copy == 2 %} aria-hidden="true"{% endif %}>
+            {%- for n in sp.partners %}
+            {%- assign r = forloop.index0 | modulo: mq_rows %}
+            {%- if r == row %}
+            <li>{% if n.logo != "" %}<img src="{{ n.logo | escape }}" alt="{% if copy == 1 %}{{ n.name | escape }}{% endif %}" width="{{ n.width }}" height="{{ n.height }}" loading="lazy">{% else %}{{ n.name | escape }}{% endif %}</li>
+            {%- endif %}
+            {%- endfor %}
+          </ul>
+          {%- endfor %}
+        </div>
+        {%- endfor %}
+      </div>
     </div>
   </section>
 
@@ -734,6 +985,43 @@
         <p class="note-notice-label">{{ c.stands.notice_label | escape }}</p>
         {%- comment %} The device notice is required wording. If its line is ever missing from the content file, the fixed text below is shown instead. {% endcomment %}
         <p class="note-text">{{ c.stands.fcc | default: "This device has not been authorized as required by the rules of the Federal Communications Commission. This device is not, and may not be, offered for sale or lease, or sold or leased, until authorization is obtained." | escape }}</p>
+      </div>
+    </div>
+  </section>
+
+  {%- comment %} The finale: a short recap before the ask, made only of what is already on the page. A dark band, shorter
+       than the screen, whose three panels drift sideways on their own like the supporters strip (two copies, for a seamless
+       loop): the landing scene on a loop, the map with its signal and alerts running, the pilot's figures. It shows only
+       with the scroll story; it repeats the page, so screen readers skip it. {% endcomment %}
+  {%- assign pc = c.pilot.cards %}
+  <section class="finale on-dark" aria-hidden="true">
+    <div class="fin-stage">
+      <div class="fin-track">
+        {%- for copy in (1..2) %}
+        <div class="fin-panel fin-1">
+          <p class="eyebrow">{{ h.eyebrow | escape }}</p>
+          <p class="fin-title">{{ h.title }}</p>
+          <div class="fin-scene ls">{{ scene }}</div>
+        </div>
+        <div class="fin-panel fin-2">
+          <p class="eyebrow">{{ c.who.eyebrow | escape }}</p>
+          <p class="fin-title">{{ c.who.heading }}</p>
+          <div class="fin-map">{{ map_phone }}</div>
+        </div>
+        <div class="fin-panel fin-3">
+          <p class="eyebrow">{{ pc[0].kicker | escape }}</p>
+          <p class="fin-title">{{ c.pilot.heading }}</p>
+          <p class="fin-lead">{{ pc[0].text | escape }}</p>
+          <div class="fin-stats">
+            <p><b>{{ pc[2].big | escape }}</b><span>{{ pc[2].text | escape }}</span></p>
+            {%- for f in pc[2].mini %}
+            <p><b>{{ f.value | escape }}</b><span>{{ f.text | escape }}</span></p>
+            {%- endfor %}
+            <p><b>{{ pc[3].big | escape }}</b><span>{{ pc[3].text | escape }}<sup>{{ pc[3].footnote }}</sup></span></p>
+          </div>
+          <p class="fin-partner">{{ h.partner | escape }}</p>
+        </div>
+        {%- endfor %}
       </div>
     </div>
   </section>

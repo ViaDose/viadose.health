@@ -21,9 +21,11 @@
 
 /* ---------- Keyframes ---------- */
 
-@keyframes st-first { 0%, 78.57% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-14px); } }
-@keyframes st-mid { 0% { opacity: 0; transform: translateY(18px); } 19.35%, 80.65% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-14px); } }
-@keyframes st-last { 0% { opacity: 0; transform: translateY(18px); } 21.43%, 100% { opacity: 1; transform: none; } }
+/* Text steps hand over one after the other: the old one is gone before the new one starts to show
+   (first half of the overlap window = out, second half = in), so words never sit on top of each other. */
+@keyframes st-first { 0%, 78.57% { opacity: 1; transform: none; } 89.29%, 100% { opacity: 0; transform: translateY(-14px); } }
+@keyframes st-mid { 0%, 9.68% { opacity: 0; transform: translateY(18px); } 19.35%, 80.65% { opacity: 1; transform: none; } 90.32%, 100% { opacity: 0; transform: translateY(-14px); } }
+@keyframes st-last { 0%, 10.71% { opacity: 0; transform: translateY(18px); } 21.43%, 100% { opacity: 1; transform: none; } }
 @keyframes fade-first { 0%, 78.57% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes fade-mid { 0% { opacity: 0; } 19.35%, 80.65% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes fade-last { 0% { opacity: 0; } 21.43%, 100% { opacity: 1; } }
@@ -51,6 +53,52 @@
 @keyframes pb-last { 0% { background-color: rgba(253, 241, 225, 0); color: var(--doc-dim); } 12%, 100% { background-color: #fdf1e1; color: var(--ink); } }
 /* Who it's for: dots run along the links as the visitor scrolls. */
 @keyframes pulse-run { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -208; } }
+/* Phone story: crossfades that also switch off the hidden layer (so a hidden passage can't be scrolled). */
+@keyframes vis-first { 0%, 78.57% { opacity: 1; visibility: visible; } 89.29%, 100% { opacity: 0; visibility: hidden; } }
+@keyframes vis-mid { 0%, 9.68% { opacity: 0; visibility: hidden; } 19.35%, 80.65% { opacity: 1; visibility: visible; } 90.32%, 100% { opacity: 0; visibility: hidden; } }
+@keyframes vis-last { 0%, 10.71% { opacity: 0; visibility: hidden; } 21.43%, 100% { opacity: 1; visibility: visible; } }
+{%- comment %} The pilot's steps on phones: one for the problem, then one per card. {% endcomment %}
+{%- assign nc = c.pilot.cards.size %}
+{%- assign n = nc | plus: 1 %}
+{%- assign S = 100.0 | divided_by: n %}
+{%- assign f = S | times: 0.12 %}
+/* Phones: the pilot's problem and cards scroll up through the card; the proposal turns a page per card
+   (each page is the window's height, so page k sits k windows down). */
+@keyframes feed-run { 0%, 4% { transform: none; } 96%, 100% { transform: translateY(min(0px, calc(100cqh - 100%))); } }
+{%- assign np = c.pilot.excerpt.passages.size %}
+@keyframes doc-run {
+  0% { transform: none; }
+{%- for i in (2..np) %}
+  {{ i | times: S | minus: f | round: 2 }}% { transform: translateY(calc(-{{ i | minus: 2 }} * (100cqh + .875rem))); }
+  {{ i | times: S | plus: f | round: 2 }}% { transform: translateY(calc(-{{ i | minus: 1 }} * (100cqh + .875rem))); }
+{%- endfor %}
+  100% { transform: translateY(calc(-{{ np | minus: 1 }} * (100cqh + .875rem))); }
+}
+/* Phones: the privacy points scroll up through their card (the card's height is the container height). */
+@keyframes pv-scroll { 0%, 6% { transform: none; } 94%, 100% { transform: translateY(min(0px, calc(100cqh - 100%))); } }
+{%- comment %} The map's alerts and replies: one per pulse, a pulse every 3 s, the whole round on a loop. {% endcomment %}
+{%- assign nn = c.who.map.notes.size %}
+{%- assign cyc = nn | times: 3.0 %}
+/* The finale: two copies of the panels drift left by one copy's width, then repeat. */
+@keyframes fin-drift { to { transform: translateX(-50%); } }
+@keyframes mp-pop {
+  0% { opacity: 0; transform: translateY(6px) scale(.9); }
+  {{ 0.3 | divided_by: cyc | times: 100 | round: 2 }}%, {{ 2.4 | divided_by: cyc | times: 100 | round: 2 }}% { opacity: 1; transform: none; }
+  {{ 2.8 | divided_by: cyc | times: 100 | round: 2 }}%, 100% { opacity: 0; transform: translateY(-4px); }
+}
+@keyframes ag-first { 0%, 78.57% { background-color: var(--purple-50); } 100% { background-color: rgba(238, 237, 254, 0); } }
+@keyframes ag-mid { 0% { background-color: rgba(238, 237, 254, 0); } 19.35%, 80.65% { background-color: var(--purple-50); } 100% { background-color: rgba(238, 237, 254, 0); } }
+@keyframes ag-last { 0% { background-color: rgba(238, 237, 254, 0); } 21.43%, 100% { background-color: var(--purple-50); } }
+/* The ViaDose pulse: dots flowing along a link (by time), or once along it (by scroll). */
+@keyframes dots-run { to { stroke-dashoffset: -32; } }
+@keyframes back-run { to { stroke-dashoffset: -36; } }
+@keyframes flow-run { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -160; } }
+@keyframes ring-out { from { transform: scale(1); opacity: .85; } to { transform: scale(2.3); opacity: 0; } }
+@keyframes mp-care { 0%, 18% { opacity: 0; transform: scale(.4); } 26%, 38% { opacity: 1; transform: scale(.62); } 48%, 100% { opacity: 1; transform: none; } }
+@keyframes wi-on { from { color: #b3afa5; } to { color: var(--purple-800); } }
+@keyframes mq-left { to { transform: translateX(-50%); } }
+@keyframes mq-right { from { transform: translateX(-50%); } to { transform: none; } }
+@keyframes stack-final { from { transform: none; } to { transform: translateY(16svh) scale(1.06); } }
 
 {%- comment %} The timeline at the left of How it works and Company milestones moves up one entry (96 px) per station. {% endcomment %}
 {%- assign n = c.how.stations.size %}
@@ -413,11 +461,502 @@
 {%- endfor %}
 {%- endcapture %}
 
-/* ---------- The gate ---------- */
+{%- comment %} ======================================================================================
+     The tall map (phones, and the finale on any screen). Drawn on a 343 x 404 grid.
+     ====================================================================================== {% endcomment %}
+{%- capture mp_css %}
+  .mp { position: relative; width: 343px; height: 404px; }
+  .mp-ring { position: absolute; inset: 12px 0; border: 2px dashed #b9b4a8; border-radius: 46px; }
+  .mp-links { position: absolute; inset: 0; z-index: 1; overflow: visible; }
+  .mp-links line { fill: none; stroke-linecap: round; }
+  .mp-glow { stroke: rgba(246, 196, 140, .4); stroke-width: 9; }
+  .mp-glow.mp-src { stroke: rgba(127, 224, 212, .5); stroke-width: 14; }
+  .mp-line { stroke: #e8913f; stroke-width: 2.6; }
+  .mp-line.mp-c { stroke: #f0a04b; }
+  .mp-line.mp-src { stroke: #14b8a6; stroke-width: 4.5; }
+  .mp-dots { stroke: #0fa89c; stroke-width: 5.5; stroke-dasharray: 0 16; }
+  .mp-d1 { stroke: #14b8a6; animation: dots-run 1.6s linear infinite; }
+  .mp-d2, .mp-d4 { animation: dots-run 1.6s linear infinite; }
+  /* replies run the other way, in orange, set just off the outgoing teal dots so both directions show */
+  .mp-back { stroke: #e8913f; stroke-width: 4.5; stroke-dasharray: 0 18; transform: translate(3px, 3px); animation: back-run 2.2s linear infinite; }
+  .mp-care { position: absolute; left: 171px; top: 98px; z-index: 2; width: 150px; height: 150px; translate: -50% -50%; }
+  .mp-care-disc { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f6b765, #d9782a); box-shadow: 0 18px 34px -20px rgba(110, 50, 10, .7); }
+  .mp-care b { position: absolute; left: 0; right: 0; top: 16px; font-size: 13px; text-align: center; color: #3a1606; }
+  .mp-sub { position: absolute; z-index: 4; padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: #5a2a08; font-size: 10.5px; font-weight: 700; white-space: nowrap; translate: -50% -50%; }
+  .mp-sub1 { left: 171px; top: 86px; } .mp-sub2 { left: 171px; top: 112px; } .mp-sub3 { left: 130px; top: 138px; } .mp-sub4 { left: 212px; top: 138px; }
+  .mp-person { position: absolute; left: 171px; top: 250px; z-index: 3; display: grid; place-items: center; width: 104px; height: 104px; padding: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--violet-700), var(--violet-900)); color: #fff; font-size: 12.5px; font-weight: 700; line-height: 1.15; text-align: center; translate: -50% -50%; box-shadow: 0 16px 30px -16px rgba(24, 15, 51, .8); }
+  .mp-vd { position: absolute; left: 252px; top: 330px; z-index: 6; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; translate: -50% -50%; box-shadow: 0 0 0 4px #14b8a6, 0 0 18px 6px rgba(20, 184, 166, .45); }
+  .mp-vd img { width: 26px; height: 26px; }
+  .mp-vd-ring { position: absolute; inset: -4px; border: 2px solid #14b8a6; border-radius: 50%; animation: ring-out 3s ease-out infinite; }
+  /* one alert beside the ViaDose node per pulse, then a reply flows back from one party */
+  .mp-notes { position: absolute; right: -2px; top: 304px; z-index: 7; width: 132px; }
+  .mp-note { position: absolute; right: 0; bottom: 0; display: flex; align-items: flex-start; gap: 5px; width: 132px; padding: 5px 7px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1.5px #9ee6dd, 0 10px 18px -10px rgba(14, 111, 103, .65); color: #3d3b36; font-size: 9px; line-height: 1.25; opacity: 0;
+    animation: mp-pop {{ cyc }}s linear infinite; }
+  .mp-note img { flex: none; width: 14px; height: 14px; margin-top: 1px; border-radius: 4px; }
+  .mp-note b { display: block; font-size: 9.5px; color: #0e6f67; }
+  .mp-reply { position: absolute; z-index: 6; translate: -50% -50%; }
+  .mp-rin { display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px 3px 5px; border: 1.5px solid #f0a04b; border-radius: 999px; background: #fff3e6; color: #7a3a0a; font-size: 9.5px; font-weight: 800; white-space: nowrap; opacity: 0;
+    animation: mp-pop {{ cyc }}s linear infinite; }
+  .mp-rin svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .mp-r1 { left: 207px; top: 174px; } .mp-r2 { left: 104px; top: 222px; } .mp-r3 { left: 226px; top: 196px; } .mp-r4 { left: 160px; top: 318px; }
+{%- for n in c.who.map.notes %}
+  .mp-note{{ forloop.index }} { animation-delay: {{ forloop.index0 | times: 3 }}s; }
+{%- endfor %}
+{%- for r in c.who.map.replies %}
+  .mp-r{{ forloop.index }} .mp-rin { animation-delay: {{ forloop.index0 | times: 3 | plus: 1.2 }}s; }
+{%- endfor %}
+  .mp-vd-lab { position: absolute; left: 252px; top: 364px; z-index: 6; padding: 2px 8px; border-radius: 999px; background: #d9f5f1; color: #0e6f67; font-size: 10.5px; font-weight: 800; translate: -50% -50%; }
+  .mp-sat { position: absolute; z-index: 3; display: grid; place-items: center; width: 82px; height: 82px; padding: 10px; border: 2px solid var(--purple-200); border-radius: 50%; background: #fff; color: var(--purple-800); font-size: 10px; font-weight: 700; line-height: 1.15; text-align: center; translate: -50% -50%; }
+  .mp-n1 { left: 46px; top: 236px; } .mp-n2 { left: 296px; top: 206px; } .mp-n3 { left: 90px; top: 336px; }
+  .mp-cen { width: 76px; height: 76px; padding: 9px; border-color: #f0b67a; color: #7a3a0a; font-size: 9.5px; }
+  .mp-k1 { left: 42px; top: 64px; } .mp-k2 { left: 300px; top: 64px; }
+  .mp-payer { position: absolute; top: 392px; z-index: 5; padding: 5px 11px; border-radius: 999px; background: var(--violet-900); color: #fff; font-size: 10.5px; font-weight: 700; white-space: nowrap; translate: -50% -50%; }
+  .mp-p1 { left: 118px; } .mp-p2 { left: 268px; }
+{%- endcapture %}
+
+{%- comment %} ======================================================================================
+     The finale (any screen with the scroll story): three pinned steps, then Get in touch.
+     ====================================================================================== {% endcomment %}
+{%- capture finale_css %}
+  /* a dark band shorter than the screen (what comes before and after stays in view); its panels drift on their own */
+  .finale { display: block; overflow: hidden; padding-block: 1.5rem;
+    background: radial-gradient(40rem 26rem at 100% 0%, rgba(126, 86, 235, .32), transparent 70%), var(--violet-900); color: #fff; }
+  .fin-stage { height: min(36rem, 72svh); }
+  .fin-track { display: flex; width: max-content; height: 100%; animation: fin-drift 66s linear infinite; }
+  .fin-stage:hover .fin-track { animation-play-state: paused; }
+  .fin-panel { flex: none; display: flex; flex-direction: column; gap: .5rem; width: min(84vw, 34rem); height: 100%; min-height: 0; margin-right: 1rem; padding: 1rem 1.125rem;
+    border: 1px solid rgba(255, 255, 255, .12); border-radius: 22px; background: rgba(255, 255, 255, .04); }
+  .finale .eyebrow { color: #cecbf6; font-size: .6875rem; }
+  .fin-title { font-size: clamp(1.375rem, 1.1rem + 1.6vw, 2.25rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
+  .fin-title em { font-family: var(--serif); font-weight: 400; color: #cecbf6; }
+  .fin-lead { font-size: .875rem; line-height: 1.45; color: #d9d6f0; }
+  /* the landing scene, on a loop */
+  .fin-scene { position: relative; flex: 1; min-height: 0; }
+  .fin-scene .ls-view { position: absolute; top: 0; bottom: 0; left: 0; width: auto; }
+  .fin-scene .ls-phone { right: 0; bottom: 4%; zoom: .5; }
+  .fin-scene * { animation-iteration-count: infinite; }
+  /* the map, its signal and alerts running */
+  .fin-map { flex: 1; min-height: 0; display: grid; place-items: center; }
+  .fin-map .mp { zoom: .74; }
+  .fin-map .mp-ring { border-color: rgba(255, 255, 255, .28); }
+  .fin-map .mp-person { box-shadow: 0 0 0 3px rgba(206, 203, 246, .55), 0 16px 30px -16px rgba(0, 0, 0, .8); }
+  .fin-map .mp-payer { box-shadow: 0 0 0 1.5px rgba(206, 203, 246, .6); }
+  .fin-map .mp-vd-lab { background: #14b8a6; color: #fff; }
+  /* the pilot's figures */
+  .fin-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .fin-stats p { padding: .5rem .625rem; border: 1px solid rgba(255, 255, 255, .14); border-radius: 14px; background: rgba(255, 255, 255, .07); }
+  .fin-stats b { display: block; font-size: 1.5rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; color: #f0a04b; }
+  .fin-stats span { display: block; margin-top: .25rem; font-size: .6875rem; line-height: 1.3; color: #d9d6f0; }
+  .fin-partner { margin-top: auto; padding: .5rem .75rem; border-radius: 14px; background: rgba(255, 255, 255, .1); font-size: .75rem; font-weight: 700; line-height: 1.35; }
+  .closing { scroll-margin-top: var(--hdr); }
+{%- endcapture %}
+
+{%- comment %} ======================================================================================
+     The phone story: every station pinned and stepped, laid out for a tall narrow screen.
+     ====================================================================================== {% endcomment %}
+{%- capture phone %}
+  --hdr: 3.25rem;
+  --step: 55svh;
+  --mz: .9;
+
+  /* ---------- One sticky header row: the icon, the section links (scroll sideways) and Get in touch ---------- */
+  .site-header { position: sticky; top: 0; height: var(--hdr); }
+  .header-row { flex-wrap: nowrap; gap: .375rem; height: 100%; padding-block: 0; }
+  .lockup { min-height: 0; } .lockup img { width: 28px; height: 28px; } .wordmark { display: none; }
+  .site-nav { order: 0; flex: 1 1 auto; margin: 0; padding: 0; overflow-x: auto; }
+  .site-nav a { min-height: 2.25rem; padding: 0 .5rem; font-size: .8125rem; }
+  .header-cta { flex: none; margin-left: 0; padding: .4rem .75rem; font-size: .75rem; }
+  .nav-progress { display: block; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, var(--amber), var(--purple-600)); transform-origin: left;
+    animation-name: grow-x; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: scroll(root); }
+  .side-nav { display: none; }
+  .how, .design, .who, .pilot, .about, .team { padding-top: 0; }
+  .section-head .eyebrow { margin-bottom: 0; }
+
+  /* ---------- Landing: the scene fills the first screen, the words follow; it all simply scrolls away ---------- */
+  .landing { padding: 0 0 2rem; }
+  .landing-grid { display: flex; flex-direction: column; gap: .5rem; padding-block: .875rem 0; }
+  .landing-copy { display: contents; }
+  .landing .eyebrow { order: 1; font-size: .6875rem; }
+  .landing h1 { order: 2; font-size: clamp(2rem, 9.5vw, 2.75rem); line-height: 1.02; }
+  .land-fig { order: 3; width: 100%; height: max(18rem, calc(100svh - var(--hdr) - 15rem)); gap: 0; }
+  .land-fig figcaption { display: none; }
+  .land-art.ls { --slide: -22%; width: 100%; height: 100%; }
+  .landing .ls-view { position: absolute; top: 0; bottom: 1.75rem; left: 50%; width: auto; translate: -50% 0; }
+  .landing .ls-phone { right: 1%; bottom: 2.25rem; zoom: .54; }
+  .ls-cue { display: block; position: absolute; left: 0; right: 0; bottom: 0; margin: 0; text-align: center; }
+  .ls-cue span { display: inline-flex; align-items: center; gap: .375rem; font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--purple-600); }
+  .ls-cue span::after { content: ""; width: .5rem; height: .5rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+  .status { order: 4; margin: .5rem 0 0; font-size: .8125rem; }
+  .land-more { order: 5; display: grid; gap: .75rem; margin-top: .5rem; }
+  .land-more > .lead { margin: 0; font-size: .9375rem; line-height: 1.5; }
+  .land-proof { margin: 0; padding: .625rem .75rem; font-size: .8125rem; }
+  .land-more .actions { margin: 0; }
+  .land-more .actions .btn { flex: 1 1 auto; min-height: 2.75rem; padding-inline: 1rem; font-size: .9375rem; }
+
+  /* ---------- How it works: the picture, its words, the day's agenda at the bottom ---------- */
+  .how-stations { position: relative; view-timeline: --how block; }
+  .st-stage { position: sticky; top: var(--hdr); display: flex; flex-direction: column; gap: .375rem; height: calc(100svh - var(--hdr)); padding-block: .75rem; overflow: hidden; }
+  .st-stage .section-head { gap: .25rem; margin: 0; }
+  .st-stage .section-head h2 { font-size: 1.5rem; }
+  .st-note { margin: 0; font-size: .75rem; color: var(--ink-2); }
+  .how-stations .st-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .5rem; }
+  .how-stations .st-content { order: 1; position: relative; flex: 1; min-height: 0; }
+  .how-stations .station { position: absolute; inset: 0; display: flex; flex-direction: column; gap: .375rem; padding: 0; border: 0; opacity: 0;
+    animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --how; animation-range: contain var(--a) contain var(--b); }
+  .hs .b-copy { order: 2; display: grid; gap: .375rem; margin-top: .5rem; }
+  .hs .b-copy h3 { font-size: 1.375rem; }
+  .hs .b-copy p:not(.b-time) { font-size: .9375rem; line-height: 1.5; }
+  .hs .b-time { font-size: .8125rem; }
+  .hs .art { order: 1; align-self: center; zoom: .6; }
+  .hs .b-chip { position: absolute; left: 14px; top: 14px; margin: 0; }
+  .corner-phone { display: block; position: absolute; z-index: 6; left: 14px; top: 14px; transform: scale(.68); transform-origin: top left; }
+  .corner-phone .ph-banner { animation-name: banner-in; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --how; }
+  .how-stations .station:nth-child(4) .art { display: none; }
+  .art-chain { order: 1; position: relative; display: block; flex: none; align-self: center; width: 343px; height: 285px; zoom: .92; }
+  .ch-pulse { position: absolute; inset: 0; z-index: 3; overflow: visible; pointer-events: none; }
+  .ch-rip { fill: none; stroke: #14b8a6; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: ring-out 2.4s ease-out infinite; }
+  .ch-rip + .ch-rip { animation-delay: .8s; } .ch-rip + .ch-rip + .ch-rip { animation-delay: 1.6s; }
+  .ch-glow { fill: none; stroke: rgba(127, 224, 212, .5); stroke-width: 10; stroke-linecap: round; }
+  .ch-dots { fill: none; stroke: #14b8a6; stroke-width: 4.5; stroke-linecap: round; stroke-dasharray: 0 10; animation: dots-run 1.4s linear infinite; }
+  .ch-arrow { fill: none; stroke: #14b8a6; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .ch-ring { fill: none; stroke: #14b8a6; stroke-width: 2; opacity: .7; }
+  .ch-bottle { position: absolute; left: 0; top: 140px; width: 100px; height: 112px; }
+  .ch-ph { position: absolute; z-index: 2; }
+  .ch-ph .ph { zoom: .36; }
+  .ch-yours { left: 112px; top: 14px; } .ch-theirs { left: 246px; top: 0; }
+  .ch-theirs .ph { box-shadow: 0 0 0 7px #9ee6dd, 0 26px 46px -16px rgba(8, 4, 24, .5); }
+  .ch-toon { position: absolute; z-index: 2; }
+  .ch-elder { left: 116px; top: 172px; } .ch-kid { left: 250px; top: 158px; }
+  .ch-lab { position: absolute; z-index: 4; padding: 2px 8px; border-radius: 999px; background: #d9f5f1; color: #0e6f67; font-size: 11px; font-weight: 800; white-space: nowrap; translate: -50% 0; }
+  .ch-lab1 { left: 52px; top: 262px; } .ch-lab2 { left: 155px; top: 250px; } .ch-lab3 { left: 289px; top: 236px; }
+  .how-stations .st-timeline { order: 2; display: block; position: static; height: auto; padding-top: .375rem; border-top: 1px solid var(--line); overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  .how-stations .st-timeline::before, .how-stations .st-marker, .how-stations .st-dot { display: none; }
+  .st-agenda-h { display: block; margin-bottom: .125rem; font-size: .625rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+  .how-stations .st-track { display: grid; gap: 1px; padding: 0; animation: none; transform: none; }
+  .how-stations .st-node { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); align-items: center; height: auto; padding: .4375rem .625rem; border-radius: 10px; color: var(--dim);
+    animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --how; animation-range: contain var(--a) contain var(--b); }
+  .how-stations .st-when { font-size: .75rem; }
+  .how-stations .st-what { font-size: .78125rem; -webkit-line-clamp: 1; }
+
+  /* ---------- Where the design is going: picture, its labels as cards, the milestone bar ---------- */
+  .morph { position: relative; view-timeline: --design block; }
+  .morph-stage { position: sticky; top: var(--hdr); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: .5rem; height: calc(100svh - var(--hdr)); padding-block: .75rem; }
+  .morph-stage .section-head { gap: .25rem; margin: 0; }
+  .morph-stage .section-head h2 { font-size: 1.3125rem; }
+  .m-view { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; background: var(--page); }
+  .m-stage { grid-area: 1 / 1; position: relative; display: flex; flex-direction: column; gap: .5rem; min-height: 0; margin: 0; overflow: visible; border: 0; border-radius: 0; background: none; }
+  .m-cap { display: contents; }
+  .m-img { flex: 1 1 0; width: 100%; height: auto; min-height: 0; aspect-ratio: auto; object-fit: contain; mix-blend-mode: multiply; opacity: 0;
+    animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --design; animation-range: contain var(--a) contain var(--b); }
+  .m-chip { position: absolute; z-index: 3; left: 50%; top: .25rem; width: max-content; max-width: 90%; translate: -50% 0; padding: 4px 11px; border-radius: 999px; background: rgba(26, 26, 24, .84); color: #fff; font-size: .71875rem; font-weight: 600; line-height: 1.25; text-align: center; opacity: 0;
+    animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --design; animation-range: contain var(--a) contain var(--b); }
+  .m-chip::before { display: none; }
+  .m-labs { flex: none; margin-top: auto; display: grid; align-content: start; gap: .3125rem; opacity: 0;
+    animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --design; animation-range: contain var(--a) contain var(--b); }
+  .lab .card { padding: .375rem .625rem; border: 1px solid var(--line); border-radius: 12px; background: #fff; font-size: .75rem; line-height: 1.35; }
+  .lab .card b { font-size: .78125rem; }
+  .m-steps { display: block; position: relative; }
+  .m-steps ol { display: flex; }
+  .m-steps li { flex: 1; padding-top: 10px; text-align: center; }
+  .m-steps li b { display: block; font-size: .6875rem; line-height: 1.2; color: var(--dim);
+    animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --design; animation-range: contain var(--a) contain var(--b); }
+  .m-steps li span { display: block; font-size: .5625rem; line-height: 1.2; color: var(--ink-2); }
+  .m-track { position: absolute; left: 0; right: 0; top: 0; height: 3px; overflow: hidden; border-radius: 2px; background: #e2ded4; }
+  .m-track i { position: absolute; inset: 0; background: linear-gradient(90deg, var(--amber), var(--purple-600)); transform-origin: left;
+    animation-name: grow-x; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --design; animation-range: contain 0% contain 100%; }
+
+  /* ---------- Who it's for: the tall map, the step's words, the party icons ---------- */
+  .who-story { position: relative; height: calc(5 * var(--step) + 100svh); view-timeline: --who block; }
+  .who-stage { position: sticky; top: var(--hdr); display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: .5rem; height: calc(100svh - var(--hdr)); padding-block: .75rem; }
+  .who-stage .section-head { gap: .25rem; margin: 0; }
+  .who-stage .section-head h2 { font-size: 1.4375rem; }
+  .who-stage .section-head .lead { display: none; }
+  .map-wrap { display: none; }
+  .map-ph { display: grid; place-items: center; min-height: 0; }
+  .map-ph .mp { zoom: var(--mz); }
+  .who-steps { display: block; position: relative; height: 13rem; }
+  .wt { position: absolute; inset: 0 0 auto 0; gap: .25rem; padding: .625rem .75rem; border-top-width: 3px; border-radius: 10px; opacity: 0;
+    animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --who; animation-range: contain var(--a) contain var(--b); }
+  .wt-kicker { font-size: .625rem; }
+  .wt h3 { font-size: 1rem; }
+  .wt p { font-size: .8125rem; line-height: 1.45; }
+  .wt-quote { padding: .375rem .625rem; }
+  .wt-quote blockquote p { font-size: .8125rem; }
+  .wt-quote figcaption { font-size: .6875rem; }
+  .wt:nth-child(1) { --a: 0%; --b: 20%; animation-name: st-first; }
+  .wt:nth-child(2) { --a: 16%; --b: 40%; animation-name: st-mid; }
+  .wt:nth-child(3) { --a: 36%; --b: 60%; animation-name: st-mid; }
+  .wt:nth-child(4) { --a: 56%; --b: 80%; animation-name: st-mid; }
+  .wt:nth-child(5) { --a: 76%; --b: 100%; animation-name: st-last; }
+  .map-ph .mp-care, .map-ph .mp-a, .map-ph .mp-sub, .map-ph .mp-b, .map-ph .mp-sat, .map-ph .mp-ring, .map-ph .mp-payer {
+    animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --who; animation-range: contain var(--a, 0%) contain var(--b, 100%); }
+  .map-ph .mp-care { animation-name: mp-care; }
+  .map-ph .mp-a { --a: 18%; --b: 26%; animation-name: fade-in; }
+  /* the signal keeps flowing once a link is drawn: a scroll-driven fade in, then the dots run on their own */
+  .map-ph .mp-d2, .map-ph .mp-d4, .map-ph .mp-back { animation-name: fade-in, dots-run; animation-duration: auto, 1.6s; animation-timing-function: linear, linear; animation-iteration-count: 1, infinite;
+    animation-fill-mode: both, none; animation-timeline: --who, auto; animation-range: contain var(--a) contain var(--b), normal; }
+  .map-ph .mp-back { animation-name: fade-in, back-run; animation-duration: auto, 2.2s; }
+  .map-ph .mp-d2, .map-ph .mp-back.mp-ba { --a: 18%; --b: 24%; }
+  .map-ph .mp-d4, .map-ph .mp-back { --a: 58%; --b: 64%; }
+  .map-ph .mp-reply { opacity: 0; animation-name: fade-in; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --who; animation-range: contain 64% contain 68%; }
+  .map-ph .mp-r1 { animation-range: contain 24% contain 28%; }
+  .map-ph .mp-sub { animation-name: pop-in; }
+  .map-ph .mp-sub1 { --a: 40%; --b: 50%; } .map-ph .mp-sub2 { --a: 42%; --b: 52%; } .map-ph .mp-sub3 { --a: 44%; --b: 54%; } .map-ph .mp-sub4 { --a: 46%; --b: 56%; }
+  .map-ph .mp-b { --a: 58%; --b: 66%; animation-name: fade-in; }
+  .map-ph .mp-sat { animation-name: pop-in; }
+  .map-ph .mp-n1 { --a: 58%; --b: 68%; } .map-ph .mp-n2 { --a: 60%; --b: 70%; } .map-ph .mp-n3 { --a: 62%; --b: 72%; } .map-ph .mp-k1 { --a: 62%; --b: 72%; } .map-ph .mp-k2 { --a: 64%; --b: 74%; }
+  .map-ph .mp-ring { --a: 78%; --b: 88%; animation-name: pop-in; }
+  .map-ph .mp-payer { animation-name: pop-in; }
+  .map-ph .mp-p1 { --a: 80%; --b: 90%; } .map-ph .mp-p2 { --a: 82%; --b: 92%; }
+  .who-icons { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding-top: .375rem; border-top: 1px solid var(--line); }
+  .wi { display: grid; justify-items: center; gap: 2px; color: #b3afa5; font-size: .5625rem; font-weight: 700; line-height: 1.1; text-align: center;
+    animation-name: wi-on; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --who; animation-range: contain var(--a) contain var(--b); }
+  .wi svg { width: 28px; height: 28px; padding: 5px; border-radius: 50%; background: #efece5; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .wi1 { --a: 0%; --b: 4%; } .wi2 { --a: 18%; --b: 24%; } .wi3 { --a: 38%; --b: 44%; } .wi4 { --a: 58%; --b: 64%; } .wi5 { --a: 60%; --b: 66%; } .wi6 { --a: 78%; --b: 84%; }
+
+  /* ---------- The pilot: one card. The problem and the detail cards scroll up through its middle, fading at the
+     edges (as in Privacy); below, the proposal turns a page per card, and each page also scrolls by touch ---------- */
+  .pilot { position: relative; padding-bottom: 0; view-timeline: --pilot block; }
+  .pilot-stage { position: sticky; top: calc(var(--hdr) + .625rem); display: grid; grid-template-rows: auto minmax(0, 1.1fr) minmax(0, .9fr);
+    height: calc(100svh - var(--hdr) - 1.25rem); margin-inline: var(--gutter); padding-top: 1rem; overflow: hidden;
+    border: 1px solid var(--line); border-radius: 22px; background: var(--surface); box-shadow: 0 24px 48px -32px rgba(24, 15, 51, .45); }
+  .pilot .section-head { gap: .25rem; margin: 0; padding-inline: 1rem; }
+  .pilot .section-head h2 { font-size: 1.375rem; }
+  .pilot .section-head .lead { display: none; }
+  .pilot-problem { display: none; }
+  .pilot-body { display: contents; --doc-dim: #86837c; }
+  .ev-col { grid-area: 2 / 1; position: relative; min-height: 0; container-type: size; overflow: hidden;
+    -webkit-mask-image: linear-gradient(transparent, #000 1.5rem, #000 calc(100% - 1.75rem), transparent); mask-image: linear-gradient(transparent, #000 1.5rem, #000 calc(100% - 1.75rem), transparent); }
+  .pilot .zone-cards { display: none; }
+  .ev-feed { display: grid; gap: .75rem; padding: 1.5rem .875rem 2rem;
+    animation-name: feed-run; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --pilot; animation-range: contain 0% contain 100%; }
+  .ev-problem { display: grid; padding: .875rem 1rem; }
+  .ev-problem .pp-text { font-size: .9375rem; line-height: 1.45; }
+  .ev-cards { display: grid; gap: .75rem; margin: 0; padding: 0; }
+  .ev-card { gap: .3125rem; padding: .875rem 1rem; }
+  .ev-img { margin: -.875rem -1rem .25rem; width: calc(100% + 2rem); max-height: 8.5rem; }
+  .ev-big { font-size: 2.25rem; } .ev-big-s { font-size: 1.5rem; }
+  .ev-t, .ev-list li { font-size: .875rem; } .ev-note, .ev-ref { font-size: .75rem; }
+  /* the proposal: a page per card, slid up as the cards move on; its passage highlighted as on a big screen */
+  .ev-doc { grid-area: 3 / 1; position: relative; width: auto; margin: 0; padding: .625rem .875rem 0; border-top: 1px solid var(--line); background: #f1eee7; overflow: hidden; container-type: size; }
+  .ev-doc .doc-label, .ev-doc .run, .ev-doc .p-title, .ev-doc .p-subtitle, .ev-doc .p-authors, .ev-doc .p-affil, .ev-doc .p-num { display: none; }
+  .ev-doc .doc-track { display: flex; flex-direction: column; gap: .875rem;
+    animation-name: doc-run; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --pilot; animation-range: contain 0% contain 100%; }
+  .ev-doc .page { display: contents; }
+  .ev-doc .pb { flex: none; height: 100cqh; margin: 0; padding: .875rem .875rem 1.25rem; overflow-y: auto; overscroll-behavior: contain;
+    border-radius: 3px 3px 0 0; background: #fffefb; box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 10px 22px -12px rgba(40, 30, 10, .4); color: var(--ink); font-size: .84375rem; line-height: 1.5; }
+  .ev-doc .pb + .pb { margin-top: 0; }
+  .ev-doc .pb > * { margin: 0; padding: .3125rem .625rem; background: #fdf1e1; }
+  .ev-doc .pb > * + * { margin-top: 0; padding-top: .5rem; }
+  .ev-doc .pb > :first-child { border-radius: 4px 4px 0 0; } .ev-doc .pb > :last-child { border-radius: 0 0 4px 4px; }
+  .zone { display: block; position: absolute; z-index: 8; padding: 4px 10px; border-radius: 999px; background: var(--purple-600); color: #fff; font-size: .6875rem; font-weight: 800; box-shadow: 0 6px 14px -6px rgba(24, 15, 51, .6);
+    animation-name: fade-first; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --pilot; }
+  .zone-doc { right: 1.5rem; bottom: .875rem; }
+
+  /* ---------- Privacy: one card; its points scroll up through it, fading at the card's top and bottom ---------- */
+  #privacy { position: relative; height: calc(3 * var(--step) + 100svh); padding-block: 0; view-timeline: --priv block; }
+  #privacy > .wrap { position: sticky; top: var(--hdr); display: grid; height: calc(100svh - var(--hdr)); padding-block: .75rem; }
+  #privacy .panel { display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 1.25rem 1.125rem 0; border-radius: 22px; overflow: hidden; }
+  #privacy .points { display: block; container-type: size; min-height: 0; margin: .25rem 0 0; overflow: hidden;
+    -webkit-mask-image: linear-gradient(transparent, #000 2rem, #000 calc(100% - 2.5rem), transparent); mask-image: linear-gradient(transparent, #000 2rem, #000 calc(100% - 2.5rem), transparent); }
+  #privacy .pv-list { display: grid; gap: 1.75rem; padding-block: 1.75rem 2.75rem;
+    animation-name: pv-scroll; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --priv; animation-range: contain 0% contain 100%; }
+  #privacy .point { display: grid; grid-template-columns: 3rem minmax(0, 1fr); align-items: start; gap: 0 .875rem; }
+  #privacy .point .pv-ico { grid-row: 1 / span 2; width: 3rem; height: 3rem; margin: 0; }
+  #privacy .point h3 { font-size: 1.1875rem; }
+  #privacy .point p { margin-top: .25rem; font-size: .875rem; line-height: 1.5; }
+
+  /* ---------- Company milestones: a page at a time, under a short timeline ---------- */
+  .about-stations { position: relative; view-timeline: --about block; }
+  .about .section-head .lead { font-size: .8125rem; line-height: 1.45; }
+  .about .section-head h2 { font-size: 1.4375rem; }
+  .about-stations .st-body { display: none; }
+  .ms-ph { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: .875rem; flex: 1; min-height: 0; }
+  .msp-tl { position: relative; display: flex; justify-content: space-between; padding: 0 .25rem; }
+  .msp-tl::before { content: ""; position: absolute; left: 1rem; right: 1rem; top: 5px; height: 2px; background: #e0dcd2; }
+  .msp-tl li { position: relative; display: grid; justify-items: center; gap: 3px; width: 3.25rem; font-size: .59375rem; font-weight: 700; line-height: 1.1; text-align: center; color: var(--dim);
+    animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --about; animation-range: contain var(--a) contain var(--b); }
+  .msp-tl li::before { content: ""; width: 11px; height: 11px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px var(--page); }
+  .msp-pages { display: grid; min-height: 0; }
+  .msp-page { grid-area: 1 / 1; display: grid; align-content: safe center; gap: .875rem; min-height: 0; opacity: 0;
+    animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --about; animation-range: contain var(--a) contain var(--b); }
+  .msp-row { display: grid; gap: .5rem; }
+  .msp-multi .msp-row { grid-template-columns: 7.5rem minmax(0, 1fr); align-items: center; gap: .75rem; }
+  .msp-thumb { width: 7.5rem; height: 7.5rem; border-radius: 14px; object-fit: cover; }
+  .msp-badge { display: grid; place-content: center; gap: 2px; padding: .375rem; border-radius: 14px; background: radial-gradient(10rem 8rem at 100% 0%, rgba(126, 86, 235, .45), transparent 70%), var(--violet-900); color: #e7e4fb; font-size: .59375rem; line-height: 1.2; text-align: center; }
+  .msp-badge b { font-size: .9375rem; color: #fff; }
+  .msp-badge.msp-big { width: 11rem; height: 11rem; font-size: .75rem; }
+  .msp-badge.msp-big b { font-size: 1.5rem; }
+  .msp-year { display: grid; place-items: center; border: 1.5px dashed var(--purple-200); color: #9d97da; font-size: .875rem; font-weight: 800; }
+  .msp-pics { display: flex; justify-content: center; gap: .5rem; }
+  .msp-pic { position: relative; flex: 0 1 auto; }
+  .msp-pic img { display: block; width: auto; max-width: 100%; height: 30svh; max-height: 15rem; border-radius: 14px; object-fit: cover; }
+  .msp-copy { display: grid; gap: .25rem; }
+  .msp-when { font-size: 1.375rem; font-weight: 800; line-height: 1; color: var(--purple-800); }
+  .msp-multi .msp-when { font-size: .9375rem; }
+  .msp-copy h3 { font-size: 1rem; line-height: 1.25; }
+  .msp-copy p { font-size: .8125rem; line-height: 1.45; color: var(--ink-2); }
+  .msp-multi .msp-copy p { font-size: .75rem; }
+
+  /* ---------- Team: one person at a time; the roster fills in at the top ---------- */
+  .roster { position: relative; view-timeline: --team block; }
+  .roster-stage { position: sticky; top: var(--hdr); display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: .625rem; height: calc(100svh - var(--hdr)); padding-block: .75rem; overflow: hidden; }
+  .roster-stage > .section-head { gap: .25rem; margin: 0; }
+  .roster-stage > .section-head h2 { font-size: 1.4375rem; }
+  .roster .stack { display: flex; flex-wrap: wrap; justify-content: center; gap: .3125rem; padding: 0; border: 0; transform-origin: 50% 0;
+    animation-name: stack-final; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --team; animation-range: contain var(--fa, 92%) contain 100%; }
+  .roster .stack::before { display: none; }
+  .roster .stk { display: inline-flex; align-items: center; gap: .3125rem; padding: 3px 9px 3px 3px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: .6875rem; opacity: 0;
+    animation-name: chip-in; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --team; animation-range: contain var(--a) contain var(--b); }
+  .roster .stk img, .roster .stk-ico { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+  .roster .stk-ico { display: grid; place-items: center; background: var(--purple-50); color: var(--purple-800); font-size: .5625rem; font-weight: 800; }
+  .roster .stk > span > span { display: none; }
+  .roster .stk-team img { width: 34px; height: 34px; }
+  .roster .stk-team { border-color: var(--purple-200); font-size: .75rem; }
+  .people { position: relative; display: block; min-height: 0; }
+  .person { position: absolute; inset: 0; display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-content: start; gap: .375rem .875rem; padding: 0; border: 0; background: none; opacity: 0;
+    animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --team; animation-range: contain var(--a) contain var(--b); }
+  .person .p-photo, .person-team .p-photo, .person-advisor .p-photo { grid-row: 1 / span 3; width: 7rem; height: 7rem; border-radius: 18px; box-shadow: 0 18px 30px -20px rgba(24, 15, 51, .6); }
+  .person .p-text { display: contents; }
+  .person .p-tag { align-self: end; }
+  .person h3 { font-size: 1.375rem; }
+  .person .p-role { align-self: start; }
+  .person .p-bio { grid-column: 1 / -1; margin-top: .25rem; font-size: .84375rem; line-height: 1.5; }
+  .p-ini { font-size: 2rem; }
+
+  /* ---------- Supporters: three staggered rows of small tiles ---------- */
+  .supporters { padding-block: 2rem; }
+  .marquee { display: none; }
+  .mq-ph { display: grid; grid-row: 1; grid-column: 1; justify-self: stretch; gap: .5rem; overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .mq-row { display: flex; width: max-content; }
+  .mq-row2 { margin-left: -3.75rem; }
+  .mq-track { display: flex; gap: .5rem; padding-right: .5rem; }
+  .mq-track li { display: grid; place-items: center; width: 7.25rem; height: 3.125rem; padding: .3125rem .5rem; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--violet-800); font-size: .6875rem; font-weight: 800; line-height: 1.2; text-align: center; }
+  .mq-track img { max-width: 6rem; max-height: 1.875rem; object-fit: contain; }
+  .mq-row1 { animation: mq-left 40s linear infinite; } .mq-row2 { animation: mq-right 46s linear infinite; } .mq-row3 { animation: mq-left 52s linear infinite; }
+
+  /* ---------- Sizes for short phones ---------- */
+  @media (max-height: 48.75em) { --mz: .8; }
+  @media (max-height: 45em) {
+    --mz: .72;
+    .hs .b-time { display: none; }
+    .pilot-stage { grid-template-rows: auto minmax(0, 1.25fr) minmax(0, .75fr); }
+    .ev-list { display: flex; flex-wrap: wrap; gap: .3125rem; }
+    .ev-list li { padding: .25rem .625rem; font-size: .8125rem; }
+    #privacy .panel { padding: 1rem .875rem; }
+    #privacy h2 { font-size: 1.5rem; }
+    #privacy .pv-list { gap: 1.25rem; }
+    #privacy .point { grid-template-columns: 2.25rem minmax(0, 1fr); gap: 0 .625rem; }
+    #privacy .point .pv-ico { width: 2.25rem; height: 2.25rem; }
+    #privacy .point h3 { font-size: 1.0625rem; }
+    .about .section-head .lead { font-size: .75rem; line-height: 1.4; }
+    .msp-pic img { height: 20svh; }
+    .msp-when { font-size: 1.125rem; }
+    .msp-copy h3 { font-size: .9375rem; }
+    .msp-copy p { font-size: .75rem; line-height: 1.4; }
+    .hs .art { zoom: .52; } .art-chain { zoom: .8; }
+    .hs .b-copy h3 { font-size: 1.1875rem; } .hs .b-copy p:not(.b-time) { font-size: .875rem; line-height: 1.45; }
+    .how-stations .st-node { padding: .25rem .5rem; } .how-stations .st-what { font-size: .75rem; }
+    .who-steps { height: 12rem; }
+    #privacy .point p { font-size: .78125rem; line-height: 1.42; }
+  }
+  @media (max-height: 41.25em) {
+    --mz: .64;
+    .hs .art { zoom: .46; } .art-chain { zoom: .72; }
+    .msp-pic img { height: 19svh; } .msp-thumb { width: 6rem; height: 6rem; } .msp-multi .msp-row { grid-template-columns: 6rem minmax(0, 1fr); }
+    .person .p-bio { font-size: .78125rem; }
+    .ev-img { max-height: 6rem; }
+  }
+
+{{ mp_css }}
+{{ finale_css }}
+
+  /* ---------- Generated from the content file: how long each phone station pins, and when each item shows ---------- */
+{%- assign n = c.how.stations.size %}
+{%- assign S = 100.0 | divided_by: n %}
+{%- assign f = S | times: 0.12 %}
+  .how-stations { height: calc({{ n }} * var(--step) + 100svh); }
+{%- for s in c.how.stations %}
+  {%- assign i = forloop.index0 %}
+  {%- if forloop.first %}{% assign a = 0 %}{% else %}{% assign a = i | times: S | minus: f %}{% endif %}
+  {%- if forloop.last %}{% assign b = 100 %}{% else %}{% assign b = i | plus: 1 | times: S | plus: f %}{% endif %}
+  {%- if forloop.first and forloop.last %}{% assign kind = "last" %}{% elsif forloop.first %}{% assign kind = "first" %}{% elsif forloop.last %}{% assign kind = "last" %}{% else %}{% assign kind = "mid" %}{% endif %}
+  .how-stations .station:nth-child({{ forloop.index }}) { --a: {{ a | round: 2 }}%; --b: {{ b | round: 2 }}%; animation-name: st-{{ kind }}; }
+  .how-stations .st-node:nth-child({{ forloop.index }}) { --a: {{ a | round: 2 }}%; --b: {{ b | round: 2 }}%; animation-name: n-{{ kind }}, ag-{{ kind }}; }
+{%- endfor %}
+{%- if n >= 3 %}
+  .corner-phone .ph-banner { animation-range: contain {{ S | times: 2.1 | round: 2 }}% contain {{ S | times: 2.45 | round: 2 }}%; }
+{%- endif %}
+{%- assign n = c.design.stages.size %}
+{%- assign S = 100.0 | divided_by: n %}
+{%- assign f = S | times: 0.12 %}
+  .morph { height: calc({{ n }} * var(--step) + 100svh); }
+{%- for s in c.design.stages %}
+  {%- assign i = forloop.index0 %}
+  {%- if forloop.first %}{% assign a = 0 %}{% else %}{% assign a = i | times: S | minus: f %}{% endif %}
+  {%- if forloop.last %}{% assign b = 100 %}{% else %}{% assign b = i | plus: 1 | times: S | plus: f %}{% endif %}
+  {%- if forloop.first and forloop.last %}{% assign kind = "last" %}{% elsif forloop.first %}{% assign kind = "first" %}{% elsif forloop.last %}{% assign kind = "last" %}{% else %}{% assign kind = "mid" %}{% endif %}
+  {%- assign nxt = c.design.stages[forloop.index] %}
+  {%- assign ikind = kind %}
+  {%- unless forloop.last %}{% if nxt contains "repeat" %}{% if nxt.repeat %}{% assign ikind = "last" %}{% endif %}{% endif %}{% endunless %}
+  .m-stage:nth-child({{ forloop.index }}) .m-img { --a: {{ a | round: 2 }}%; --b: {{ b | round: 2 }}%; animation-name: fade-{{ ikind }}; }
+  .m-stage:nth-child({{ forloop.index }}) .m-chip { --a: {{ a | round: 2 }}%; --b: {{ b | round: 2 }}%; animation-name: fade-{{ kind }}; }
+  .m-stage:nth-child({{ forloop.index }}) .m-labs { --a: {{ a | round: 2 }}%; --b: {{ b | round: 2 }}%; animation-name: st-{{ kind }}; }
+  .m-steps li:nth-child({{ forloop.index }}) b { --a: {{ a | round: 2 }}%; --b: {{ b | round: 2 }}%; animation-name: n-{{ kind }}; }
+{%- endfor %}
+{%- comment %} The pilot: one step for the problem, then one per card (and its page of the proposal). {% endcomment %}
+{%- assign nc = c.pilot.cards.size %}
+{%- assign n = nc | plus: 1 %}
+{%- assign S = 100.0 | divided_by: n %}
+{%- assign f = S | times: 0.12 %}
+  .pilot { height: calc({{ n }} * var(--step) + 100svh); }
+  .zone { animation-range: contain {{ S | times: 1 | round: 2 }}% contain {{ S | times: 3 | round: 2 }}%; }
+{%- comment %} Company milestones: one step per page. {% endcomment %}
+{%- assign n = c.about.pages.size %}
+{%- assign S = 100.0 | divided_by: n %}
+{%- assign f = S | times: 0.12 %}
+  .about-stations { height: calc({{ n }} * var(--step) + 100svh); }
+{%- for pg in c.about.pages %}
+  {%- assign i = forloop.index0 %}
+  {%- if forloop.first %}{% assign a = 0 %}{% else %}{% assign a = i | times: S | minus: f %}{% endif %}
+  {%- if forloop.last %}{% assign b = 100 %}{% else %}{% assign b = i | plus: 1 | times: S | plus: f %}{% endif %}
+  {%- if forloop.first and forloop.last %}{% assign kind = "last" %}{% elsif forloop.first %}{% assign kind = "first" %}{% elsif forloop.last %}{% assign kind = "last" %}{% else %}{% assign kind = "mid" %}{% endif %}
+  .msp-page:nth-child({{ forloop.index }}) { --a: {{ a | round: 2 }}%; --b: {{ b | round: 2 }}%; animation-name: st-{{ kind }}; }
+  .msp-tl li:nth-child({{ forloop.index }}) { --a: {{ a | round: 2 }}%; --b: {{ b | round: 2 }}%; animation-name: n-{{ kind }}; }
+{%- endfor %}
+{%- comment %} Team and advisors: one step per person, then everyone. {% endcomment %}
+{%- assign np = c.team.members.size | plus: c.team.advisors.size %}
+{%- assign steps = np | plus: 1 %}
+{%- assign S = 100.0 | divided_by: steps %}
+{%- assign f = S | times: 0.12 %}
+  .roster { height: calc({{ steps }} * var(--step) + 100svh); }
+  .roster .stack { --fa: {{ np | times: S | plus: f | round: 2 }}%; }
+  .people { animation-name: fade-first; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --team; animation-range: contain {{ np | times: S | minus: f | round: 2 }}% contain {{ np | times: S | plus: f | round: 2 }}%; }
+{%- for k in (1..np) %}
+  {%- assign i = forloop.index0 %}
+  {%- if forloop.first %}{% assign a = 0 %}{% assign kind = "first" %}{% else %}{% assign a = i | times: S | minus: f %}{% assign kind = "mid" %}{% endif %}
+  {%- assign b = i | plus: 1 | times: S | plus: f %}
+  .person:nth-child({{ forloop.index }}) { --a: {{ a | round: 2 }}%; --b: {{ b | round: 2 }}%; animation-name: st-{{ kind }}; }
+  .roster .stk:nth-child({{ forloop.index }}) { --a: {{ a | round: 2 }}%; --b: {{ a | plus: f | plus: f | round: 2 }}%; }
+{%- endfor %}
+{%- endcapture %}
+
+/* ---------- The gates ---------- */
 
 @supports (animation-timeline: view()) {
-  @media (min-width: 64em) and (min-height: 37.5em) {    body {
+  @media (min-width: 64em) and (min-height: 37.5em) {
+    body {
+      --step: 38svh;
 {{ story }}
+{{ mp_css }}
+{{ finale_css }}
+    }
+  }
+  /* Phones and tablets held upright: the phone story. Phones without scroll-driven animation keep the plain page. */
+  @media (max-width: 63.99em) and (min-height: 30em) {
+    body {
+{{ phone }}
     }
   }
 }
