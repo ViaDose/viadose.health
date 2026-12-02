@@ -1,0 +1,423 @@
+---
+---
+{%- assign c = site.data.content -%}
+/* ViaDose | viadose.health: the scroll story.
+
+   This file is filled in by Jekyll (and by tools/preview.py) from _data/content.yaml: it counts the
+   stations, milestones, stages, cards and people there and works out when each one shows. Nothing
+   here is needed to read the page; assets/site.css lays every section out as a plain, stacked page.
+
+   The story runs only when both of these hold:
+     - the browser supports scroll-driven animation (@supports animation-timeline: view()),
+     - the window is at least 1024 x 600 px (a 1366 x 768 laptop's browser window qualifies).
+   It plays for everyone who meets them, including visitors whose device asks for less motion:
+   nothing here moves on its own; every change follows the visitor's own scrolling.
+   Every pinned layout, hidden-until-reached element and section height lives inside that gate.
+
+   Each element that changes states its own range with --a and --b, as a percentage of its
+   section's pinned scroll. Neighbouring stations overlap by 12% of a station, so one fades out as
+   the next fades in; the keyframe stops below (78.57%, 19.35%, 80.65%, 21.43%) follow from that 12%.
+   Only transform and opacity animate, plus colour for the dimmed and highlighted text. */
+
+/* ---------- Keyframes ---------- */
+
+@keyframes st-first { 0%, 78.57% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-14px); } }
+@keyframes st-mid { 0% { opacity: 0; transform: translateY(18px); } 19.35%, 80.65% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-14px); } }
+@keyframes st-last { 0% { opacity: 0; transform: translateY(18px); } 21.43%, 100% { opacity: 1; transform: none; } }
+@keyframes fade-first { 0%, 78.57% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes fade-mid { 0% { opacity: 0; } 19.35%, 80.65% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes fade-last { 0% { opacity: 0; } 21.43%, 100% { opacity: 1; } }
+@keyframes n-first { 0%, 78.57% { color: var(--purple-800); } 100% { color: var(--dim); } }
+@keyframes n-mid { 0% { color: var(--dim); } 19.35%, 80.65% { color: var(--purple-800); } 100% { color: var(--dim); } }
+@keyframes n-last { 0% { color: var(--dim); } 21.43%, 100% { color: var(--purple-800); } }
+@keyframes pop-in { 0% { opacity: 0; transform: translateY(16px) scale(.97); } 28%, 100% { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes tl-in { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+@keyframes chip-in { from { opacity: 0; transform: translateY(60px) scale(1.12); } to { opacity: 1; transform: none; } }
+@keyframes roster-final { from { transform: none; } to { transform: translateY(150px) scale(1.04); } }
+@keyframes banner-in { from { opacity: 0; transform: translateY(-24px); } to { opacity: 1; transform: none; } }
+@keyframes sn-on { from, to { --dot: var(--purple-600); --ds: 1.35; --lbl: 1; color: var(--purple-800); } }
+/* Who it's for: the person moves aside, the caregivers' circle grows, its label rises. */
+@keyframes w-person { 0%, 16% { transform: none; } 28%, 100% { transform: translateX(131px); } }
+@keyframes w-care { 0%, 16% { opacity: 0; transform: scale(.345); } 28%, 38% { opacity: 1; transform: scale(.517); } 52%, 100% { opacity: 1; transform: none; } }
+@keyframes w-care-label { 0%, 16% { opacity: 0; transform: none; } 28%, 38% { opacity: 1; transform: none; } 52%, 100% { opacity: 1; transform: translateY(-104px); } }
+/* The pilot: card k fades out as passage k+1 nears the middle of the window (a second animation, on
+   the next passage's timeline), then card k+1 fades in as that passage crosses it: one card at a time. */
+@keyframes card-in { from { opacity: 0; transform: translateY(16px); visibility: hidden; } to { opacity: 1; transform: none; visibility: visible; } }
+@keyframes card-out { from { opacity: 1; transform: none; visibility: visible; } to { opacity: 0; transform: translateY(-12px); visibility: hidden; } }
+@keyframes pb-first { 0%, 88% { background-color: #fdf1e1; color: var(--ink); } 100% { background-color: rgba(253, 241, 225, 0); color: var(--doc-dim); } }
+@keyframes pb-mid { 0% { background-color: rgba(253, 241, 225, 0); color: var(--doc-dim); } 12%, 88% { background-color: #fdf1e1; color: var(--ink); } 100% { background-color: rgba(253, 241, 225, 0); color: var(--doc-dim); } }
+@keyframes pb-last { 0% { background-color: rgba(253, 241, 225, 0); color: var(--doc-dim); } 12%, 100% { background-color: #fdf1e1; color: var(--ink); } }
+/* Who it's for: dots run along the links as the visitor scrolls. */
+@keyframes pulse-run { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -208; } }
+
+{%- comment %} The timeline at the left of How it works and Company milestones moves up one entry (96 px) per station. {% endcomment %}
+{%- assign n = c.how.stations.size %}
+{%- assign S = 100.0 | divided_by: n %}
+{%- assign f = S | times: 0.12 %}
+@keyframes track-how {
+{%- for s in c.how.stations %}
+  {%- assign i = forloop.index0 %}
+  {%- if forloop.first %}{% assign lo = 0 %}{% else %}{% assign lo = i | times: S | plus: f %}{% endif %}
+  {%- if forloop.last %}{% assign hi = 100 %}{% else %}{% assign hi = i | plus: 1 | times: S | minus: f %}{% endif %}
+  {{ lo | round: 2 }}%, {{ hi | round: 2 }}% { transform: translateY({{ i | times: -96 }}px); }
+{%- endfor %}
+}
+{%- assign n = c.about.milestones.size %}
+{%- assign S = 100.0 | divided_by: n %}
+{%- assign f = S | times: 0.12 %}
+@keyframes track-about {
+{%- for s in c.about.milestones %}
+  {%- assign i = forloop.index0 %}
+  {%- if forloop.first %}{% assign lo = 0 %}{% else %}{% assign lo = i | times: S | plus: f %}{% endif %}
+  {%- if forloop.last %}{% assign hi = 100 %}{% else %}{% assign hi = i | plus: 1 | times: S | minus: f %}{% endif %}
+  {{ lo | round: 2 }}%, {{ hi | round: 2 }}% { transform: translateY({{ i | times: -96 }}px); }
+{%- endfor %}
+}
+
+{%- capture story %}
+  /* ---------- Page ---------- */
+  timeline-scope: --s-home, --s-how, --s-design, --s-who, --s-pilot, --s-privacy, --s-about, --s-team;
+
+  .landing { view-timeline: --s-home block; display: grid; align-items: center; min-height: calc(100svh - var(--hdr)); }
+  #how { view-timeline: --s-how block; }
+  #design { view-timeline: --s-design block; }
+  #who { view-timeline: --s-who block; }
+  #pilot { view-timeline: --s-pilot block; }
+  #privacy { view-timeline: --s-privacy block; }
+  #about { view-timeline: --s-about block; }
+  #team { view-timeline: --s-team block; }
+  .how, .design, .who, .team { padding-top: 0; }
+  .how { padding-bottom: 3rem; }
+
+  .nav-progress {
+    display: block; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+    background: linear-gradient(90deg, var(--amber), var(--purple-600)); transform-origin: left;
+    animation-name: grow-x; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: scroll(root);
+  }
+
+  /* Dots at the right edge, one per section; labels show on hover or focus. */
+  .side-nav { position: fixed; z-index: 40; right: 10px; top: 50%; translate: 0 -50%; display: grid; gap: 6px; }
+  .sn { display: flex; flex-direction: row-reverse; align-items: center; gap: 8px; padding: 3px 4px 3px 10px; border-radius: 999px; color: var(--ink-2); font-size: 12.5px; font-weight: 700; text-decoration: none;
+    animation-name: sn-on; animation-timing-function: linear; animation-fill-mode: none; animation-duration: auto; animation-range: cover 50vh cover calc(100% - 50vh); }
+  .sn i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--dot, #b9b5ab); transform: scale(var(--ds, 1)); transition: transform .2s; }
+  .sn span { opacity: var(--lbl, 0); white-space: nowrap; transition: opacity .2s; }
+  .side-nav:hover .sn span, .side-nav:focus-within .sn span { opacity: 1; }
+  .side-nav:hover .sn, .side-nav:focus-within .sn { background: rgba(255, 255, 255, .94); }
+  .sn:hover { color: var(--purple-800); }
+  .sn-home { animation-timeline: --s-home; }
+  .sn-how { animation-timeline: --s-how; }
+  .sn-design { animation-timeline: --s-design; }
+  .sn-who { animation-timeline: --s-who; }
+  .sn-pilot { animation-timeline: --s-pilot; }
+  .sn-privacy { animation-timeline: --s-privacy; }
+  .sn-about { animation-timeline: --s-about; }
+  .sn-team { animation-timeline: --s-team; }
+
+  /* ---------- Pinned stations (How it works, Company milestones) ---------- */
+  .stations { position: relative; }
+  .how-stations { view-timeline: --how block; }
+  .about-stations { view-timeline: --about block; }
+  .st-stage { position: sticky; top: var(--hdr); height: calc(100svh - var(--hdr)); display: flex; flex-direction: column; padding-block: 1.25rem; }
+  .st-note { margin-bottom: .75rem; }
+  .st-stage .section-head, .morph-stage .section-head, .who-stage .section-head, .roster-stage .section-head { gap: .375rem; margin-bottom: .5rem; }
+  .st-stage .section-head h2, .morph-stage .section-head h2, .who-stage .section-head h2, .roster-stage .section-head h2 { font-size: clamp(1.75rem, 1rem + 1.6vw, 2.25rem); }
+  .st-stage .section-head .lead, .who-stage .section-head .lead { font-size: 1.0625rem; max-width: 70ch; }
+  .st-label { display: inline; }
+  .st-body { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; align-items: center; }
+  .st-timeline { display: block; position: relative; height: 420px; overflow: hidden;
+    -webkit-mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent); mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent); }
+  .st-timeline::before { content: ""; position: absolute; left: 13px; top: 0; bottom: 0; width: 3px; border-radius: 2px; background: #d6d1c4; }
+  .st-marker { position: absolute; left: 0; right: 0; top: 50%; height: 84px; translate: 0 -50%; border: 1px solid rgba(83, 74, 183, .18); border-radius: 16px; background: rgba(83, 74, 183, .09); }
+  .st-track { position: relative; padding-top: 162px;
+    animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-range: contain 0% contain 100%; }
+  .how-stations .st-track { animation-name: track-how; animation-timeline: --how; }
+  .about-stations .st-track { animation-name: track-about; animation-timeline: --about; }
+  .st-node { position: relative; height: 96px; padding: 16px 8px 0 40px; color: var(--dim);
+    animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-range: contain var(--a) contain var(--b); }
+  .st-dot { position: absolute; left: 5px; top: 19px; width: 19px; height: 19px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 5px var(--page); }
+  .st-when { display: block; font-size: 16px; font-weight: 800; }
+  .st-what { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px; line-height: 1.3; }
+  .st-content, .st-now { position: relative; height: 100%; min-height: 0; }
+  .how-stations .st-content { display: block; }
+  .station { position: absolute; inset: 0; opacity: 0;
+    animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-range: contain var(--a) contain var(--b); }
+  .how-stations .station, .how-stations .st-node { animation-timeline: --how; }
+  .about-stations .station, .about-stations .st-node, .about-stations .stk { animation-timeline: --about; }
+
+  /* How it works: copy on the left, the moment's picture on the right. */
+  .hs { display: grid; grid-template-columns: 280px auto; gap: 0 32px; align-items: center; justify-content: center; padding: 0; border: 0; }
+  .hs .art { zoom: .7; }
+  .hs .b-chip { position: absolute; left: -40px; top: -22px; margin: 0; }
+  .corner-phone { display: block; position: absolute; z-index: 6; right: -34px; bottom: -40px; transform: scale(.62); transform-origin: bottom right; }
+  .corner-phone .ph-banner { animation-name: banner-in; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --how; }
+  .b-copy h3 { font-size: 26px; }
+  .b-copy p:not(.b-time) { font-size: 17px; line-height: 1.55; }
+  @media (min-width: 80em) {
+    .hs { grid-template-columns: 330px auto; gap: 0 40px; }
+    .hs .art { zoom: 1; }
+  }
+  @media (min-width: 80em) and (max-height: 46em) {
+    .hs .art { zoom: .86; }
+  }
+  /* Short laptop windows (about 600-640 px tall): everything in a station a little smaller. */
+  @media (max-height: 40em) {
+    .hs .art { zoom: .62; }
+    .st-timeline { height: 340px; }
+    .st-stage .section-head .lead { font-size: 14.5px; line-height: 1.45; }
+    .st-stage { padding-block: .75rem; }
+    .b-copy h3 { font-size: 22px; }
+    .b-copy p:not(.b-time) { font-size: 15.5px; }
+  }
+  @media (min-width: 80em) and (max-height: 40em) {
+    .hs .art { zoom: .7; }
+  }
+
+  /* Company milestones: passed milestones gather on a short timeline above the current one. */
+  .about-stations .st-content { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 16px; }
+  .stack { display: grid; position: relative; gap: 0 6px; padding: 22px 0 14px; border-bottom: 1px solid rgba(26, 26, 24, .07); }
+  .stack::before { content: ""; position: absolute; left: 4%; right: 4%; top: 9px; height: 2px; border-radius: 1px; background: #e0dcd2; }
+  .about-stations .stk { position: relative; display: block; padding: 0 2px; text-align: center; opacity: 0;
+    animation-name: tl-in; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-range: contain var(--a) contain var(--b); }
+  .about-stations .stk::before { content: ""; position: absolute; left: 50%; top: -18px; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%; background: var(--purple-600); box-shadow: 0 0 0 3px var(--page); }
+  .stk b { display: block; font-size: 11.5px; color: var(--purple-800); }
+  .stk > span > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 11px; line-height: 1.25; color: var(--ink-2); }
+  .ms { grid-template-columns: 320px auto; grid-template-rows: auto auto; align-content: center; justify-content: center; gap: 6px 40px; padding: 0; border: 0; }
+  .ms .ms-when { grid-column: 1; grid-row: 1; align-self: end; font-size: 30px; }
+  .ms .ms-copy { grid-column: 1; grid-row: 2; align-self: start; }
+  .ms-copy h3 { font-size: 24px; }
+  .ms-copy p { font-size: 15.5px; line-height: 1.55; }
+  .ms .ms-pics { grid-column: 2; grid-row: 1 / span 2; align-self: center; flex-wrap: nowrap; margin: 0; }
+  .ms-fig > img, .ms-fig picture img, .ms-badge { height: clamp(11rem, 34svh, 18rem); }
+  .ms-badge { width: clamp(11rem, 34svh, 18rem); }
+  .ms-plain { grid-template-columns: minmax(0, 34rem); text-align: center; }
+  @media (min-width: 80em) {
+    .ms { grid-template-columns: 360px auto; }
+  }
+
+  /* ---------- Where the design is going: four pictures in one frame ---------- */
+  .morph { view-timeline: --design block; position: relative; }
+  .morph-stage { position: sticky; top: var(--hdr); height: calc(100svh - var(--hdr)); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: .75rem; padding-block: 1.25rem; }
+  .m-view { display: block; position: relative; justify-self: center; height: 100%; min-height: 0; aspect-ratio: 3 / 4; }
+  .m-stage, .m-cap, .m-labs { display: contents; }
+  .m-img, .m-chip, .lab { opacity: 0; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --design; animation-range: contain var(--a) contain var(--b); }
+  .m-img { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; mix-blend-mode: multiply; }
+  .morph-stage .section-head { justify-items: center; text-align: center; }
+  .morph-stage .section-head h2 { max-width: none; }
+  .m-chip { position: absolute; z-index: 3; left: 50%; top: 14px; translate: -50% 0; padding: 6px 14px; border-radius: 999px; background: rgba(26, 26, 24, .84); color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .m-chip::before { display: none; }
+  .lab { position: absolute; z-index: 3; display: flex; align-items: center; gap: 10px; width: 250px; }
+  .lab .card { padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; box-shadow: 0 12px 28px -18px rgba(24, 15, 51, .5); font-size: 13.5px; line-height: 1.35; }
+  .lab .card b { font-size: 14.5px; }
+  .lab .tick { display: block; position: relative; flex: none; width: 46px; height: 2px; background: var(--purple-600); }
+  .lab .tick::after { content: ""; position: absolute; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--purple-600); }
+  .lab-l1, .lab-l2, .lab-l3 { right: calc(100% + 4px); flex-direction: row; text-align: right; }
+  .lab-l1 .tick::after, .lab-l2 .tick::after, .lab-l3 .tick::after { right: -5px; }
+  .lab-r1, .lab-r2, .lab-r3 { left: calc(100% + 4px); flex-direction: row-reverse; }
+  .lab-r1 .tick::after, .lab-r2 .tick::after, .lab-r3 .tick::after { left: -5px; }
+  .lab-l1, .lab-r1 { top: 18%; }
+  .lab-l2, .lab-r2 { top: 44%; }
+  .lab-l3, .lab-r3 { top: 68%; }
+  .m-steps { display: block; position: relative; justify-self: center; width: min(760px, 100%); }
+  .m-steps ol { display: flex; }
+  .m-steps li { flex: 1; padding-top: 12px; text-align: center; }
+  .m-steps li b { display: block; font-size: 14px; line-height: 1.25; color: var(--dim);
+    animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --design; animation-range: contain var(--a) contain var(--b); }
+  .m-steps li span { display: block; font-size: 12px; line-height: 1.3; color: var(--ink-2); }
+  .m-track { position: absolute; left: 0; right: 0; top: 0; height: 4px; overflow: hidden; border-radius: 2px; background: #e2ded4; }
+  .m-track i { position: absolute; inset: 0; background: linear-gradient(90deg, var(--amber), var(--purple-600)); transform-origin: left;
+    animation-name: grow-x; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --design; animation-range: contain 0% contain 100%; }
+
+  /* ---------- Who it's for: the map builds one step at a time ---------- */
+  .who-story { view-timeline: --who block; position: relative; height: calc(5 * 36svh + 100svh); }
+  .who-stage { position: sticky; top: var(--hdr); height: calc(100svh - var(--hdr)); grid-template-columns: 320px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 0 30px; align-items: center; padding-block: 1.25rem; }
+  .who-stage > .section-head { grid-column: 1 / -1; align-self: start; }
+  .who-steps { display: block; position: relative; height: 24rem; }
+  .wt { position: absolute; inset: 0 0 auto 0; padding: 0; border: 0; background: none; opacity: 0;
+    animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --who; animation-range: contain var(--a) contain var(--b); }
+  .wt h3 { font-size: 26px; line-height: 1.15; }
+  .wt p { font-size: 16.5px; }
+  .wt:nth-child(1) { --a: 10%; --b: 20%; animation-name: st-first; }
+  .wt:nth-child(2) { --a: 16%; --b: 40%; animation-name: st-mid; }
+  .wt:nth-child(3) { --a: 36%; --b: 60%; animation-name: st-mid; }
+  .wt:nth-child(4) { --a: 56%; --b: 80%; animation-name: st-mid; }
+  .wt:nth-child(5) { --a: 76%; --b: 100%; animation-name: st-last; }  .map-wrap { display: block; zoom: .9; }
+  @media (max-height: 50em) { .map-wrap { zoom: .8; } }
+  @media (max-height: 46em) { .map-wrap { zoom: .72; } }
+  @media (max-height: 43.5em) { .map-wrap { zoom: .67; } }
+  @media (max-height: 40em) { .map-wrap { zoom: .58; } .who-steps { height: 20rem; } .wt h3 { font-size: 22px; } .wt p { font-size: 15px; } }
+  .map * { animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --who; animation-range: contain var(--a, 0%) contain var(--b, 100%); }
+  .b-person { animation-name: w-person; }
+  .b-care-disc { animation-name: w-care; }
+  .b-care-label { animation-name: w-care-label; }
+  .care-sub, .sat, .ring, .payer { animation-name: pop-in; }
+  .links { animation-name: fade-in; --a: 58%; --b: 72%; }
+  .links-core { --a: 24%; --b: 32%; }
+  .vd-node { animation-name: pop-in; --a: 26%; --b: 36%; }
+  .links line { animation: none; }
+  .links .lk-pulse { animation-name: pulse-run; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --who; animation-range: contain 60% contain 100%; }
+  .links-core .lk-pulse { animation-range: contain 26% contain 100%; }
+  .cs1 { --a: 47%; --b: 59%; } .cs2 { --a: 48%; --b: 60%; } .cs3 { --a: 50%; --b: 62%; } .cs4 { --a: 52%; --b: 64%; }
+  .s1 { --a: 60%; --b: 70%; } .s2 { --a: 62%; --b: 72%; } .s3 { --a: 64%; --b: 74%; } .s4 { --a: 64%; --b: 74%; } .s5 { --a: 66%; --b: 76%; }
+  .ring { --a: 78%; --b: 90%; } .p1 { --a: 80%; --b: 92%; } .p2 { --a: 82%; --b: 94%; }
+
+  /* ---------- The pilot: the proposal scrolls; the card for the passage being read stays beside it ---------- */
+  .pilot-body { grid-template-columns: minmax(0, 25rem) minmax(0, 38rem); justify-content: center; align-items: start; gap: 3.5rem; }
+  .ev-col { position: sticky; top: calc(var(--hdr) + 1rem); height: calc(100svh - var(--hdr) - 2rem); display: grid; align-items: center; }
+  .ev-cards { grid-template-columns: minmax(0, 1fr); }
+  .ev-card { grid-area: 1 / 1; animation-timing-function: linear; animation-duration: auto; }
+  .ev-doc { width: auto; margin: 0; }
+  .page { font-size: 15.5px; }
+  /* The document is there for reference: it sits back, a little dimmed, and only the passage
+     being read comes up to full strength. The cards beside it carry the story. */
+  .pilot-body { --doc-dim: #86837c; }
+  .page { color: var(--doc-dim); background: #fcfbf8; box-shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 22px 44px -34px rgba(30, 25, 10, .35); }
+  .page .run, .page .p-affil { color: inherit; }
+  .pb { color: var(--doc-dim); animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; }
+  .pb + .pb { margin-top: 1.5rem; }
+  .pb { padding-block: .75rem; }
+
+  /* ---------- Team and advisors: one person at a time, then into the row at the top ---------- */
+  .roster { view-timeline: --team block; position: relative; }
+  .roster-stage { position: sticky; top: var(--hdr); height: calc(100svh - var(--hdr)); display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 16px; padding-block: 1.25rem; }
+  .roster-stage > .section-head { margin: 0; }
+  .roster .stack { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 10px; padding: 0; border: 0;
+    animation-name: roster-final; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --team; animation-range: contain var(--fa, 92%) contain 100%; }
+  .roster .stack::before { display: none; }
+  .roster .stk { grid-column: span 2; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; align-items: center; height: 62px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 12px; background: #fff; opacity: 0;
+    animation-name: chip-in; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --team; animation-range: contain var(--a) contain var(--b); }
+  .roster .stk img, .stk-ico { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+  .stk-ico { display: grid; place-items: center; background: var(--purple-50); color: var(--purple-800); font-size: 11px; font-weight: 800; }
+  .roster .stk-team { grid-column: span 5; height: 88px; grid-template-columns: 66px minmax(0, 1fr); gap: 14px; padding: 10px 16px; border-color: var(--purple-200); }
+  .roster .stk-team img { width: 66px; height: 66px; }
+  .roster .stk-team b { font-size: 17px; }
+  .roster .stk-team > span > span { font-size: 13.5px; }
+  .people { display: block; position: relative; min-height: 0; }
+  .person { position: absolute; inset: 0; grid-template-columns: 280px minmax(0, 540px); align-items: center; justify-content: center; gap: 0 48px; padding: 0; border: 0; background: none; opacity: 0;
+    animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --team; animation-range: contain var(--a) contain var(--b); }
+  .person .p-photo, .person-team .p-photo, .person-advisor .p-photo { width: 280px; height: 280px; border-radius: 28px; box-shadow: 0 30px 60px -36px rgba(24, 15, 51, .55); }
+  .p-ini { font-size: 64px; }
+  .person h3 { margin-top: 4px; font-size: 32px; letter-spacing: -0.02em; }
+  .p-role { font-size: 16px; }
+  .p-bio { margin-top: 10px; font-size: 16px; line-height: 1.6; }
+  @media (max-height: 48em) {
+    .person { grid-template-columns: 200px minmax(0, 560px); }
+    .person .p-photo, .person-team .p-photo, .person-advisor .p-photo { width: 200px; height: 200px; }
+    .p-bio { font-size: 15px; line-height: 1.55; }
+  }
+  @media (max-height: 40em) {
+    .roster .stk { height: 54px; }
+    .roster .stk-team { height: 70px; }
+    .roster .stk-team img { width: 52px; height: 52px; }
+    .person { grid-template-columns: 160px minmax(0, 680px); }
+    .person .p-photo, .person-team .p-photo, .person-advisor .p-photo { width: 160px; height: 160px; }
+    .person h3 { font-size: 26px; }
+    .p-bio { margin-top: 6px; font-size: 13.5px; line-height: 1.45; }
+  }
+
+  /* ---------- Generated from the content file: how long each section pins, and when each item shows ---------- */
+{%- comment %} How it works {% endcomment %}
+{%- assign n = c.how.stations.size %}
+{%- assign S = 100.0 | divided_by: n %}
+{%- assign f = S | times: 0.12 %}
+  .how-stations { height: calc({{ n }} * 40svh + 100svh); }
+{%- for s in c.how.stations %}
+  {%- assign i = forloop.index0 %}  {%- if forloop.first %}{% assign a = 0 %}{% else %}{% assign a = i | times: S | minus: f %}{% endif %}
+  {%- if forloop.last %}{% assign b = 100 %}{% else %}{% assign b = i | plus: 1 | times: S | plus: f %}{% endif %}
+  {%- if forloop.first and forloop.last %}{% assign kind = "" %}{% elsif forloop.first %}{% assign kind = "first" %}{% elsif forloop.last %}{% assign kind = "last" %}{% else %}{% assign kind = "mid" %}{% endif %}
+  {%- if kind == "" %}
+  .how-stations .station:nth-child(1) { opacity: 1; }
+  {%- else %}
+  .how-stations .station:nth-child({{ forloop.index }}) { --a: {{ a | round: 2 }}%; --b: {{ b | round: 2 }}%; animation-name: st-{{ kind }}; }
+  .how-stations .st-node:nth-child({{ forloop.index }}) { --a: {{ a | round: 2 }}%; --b: {{ b | round: 2 }}%; animation-name: n-{{ kind }}; }
+  {%- endif %}
+{%- endfor %}
+{%- if n >= 3 %}
+  .corner-phone .ph-banner { animation-range: contain {{ S | times: 2.25 | round: 2 }}% contain {{ S | times: 2.55 | round: 2 }}%; }
+{%- endif %}
+{%- comment %} Company milestones {% endcomment %}
+{%- assign n = c.about.milestones.size %}
+{%- assign S = 100.0 | divided_by: n %}
+{%- assign f = S | times: 0.12 %}
+  .about-stations { height: calc({{ n }} * 33svh + 100svh); }
+  .about-stations .stack { grid-template-columns: repeat({{ n }}, minmax(0, 1fr)); }
+{%- for s in c.about.milestones %}
+  {%- assign i = forloop.index0 %}  {%- if forloop.first %}{% assign a = 0 %}{% else %}{% assign a = i | times: S | minus: f %}{% endif %}
+  {%- if forloop.last %}{% assign b = 100 %}{% else %}{% assign b = i | plus: 1 | times: S | plus: f %}{% endif %}
+  {%- if forloop.last %}{% assign lo = 100 | minus: f | minus: f %}{% assign hi = 100 %}{% else %}{% assign lo = i | plus: 1 | times: S | minus: f %}{% assign hi = i | plus: 1 | times: S | plus: f %}{% endif %}
+  {%- if forloop.first and forloop.last %}{% assign kind = "" %}{% elsif forloop.first %}{% assign kind = "first" %}{% elsif forloop.last %}{% assign kind = "last" %}{% else %}{% assign kind = "mid" %}{% endif %}
+  {%- if kind == "" %}
+  .about-stations .station:nth-child(1) { opacity: 1; }
+  {%- else %}
+  .about-stations .station:nth-child({{ forloop.index }}) { --a: {{ a | round: 2 }}%; --b: {{ b | round: 2 }}%; animation-name: st-{{ kind }}; }
+  .about-stations .st-node:nth-child({{ forloop.index }}) { --a: {{ a | round: 2 }}%; --b: {{ b | round: 2 }}%; animation-name: n-{{ kind }}; }
+  {%- endif %}
+  .about-stations .stk:nth-child({{ forloop.index }}) { --a: {{ lo | round: 2 }}%; --b: {{ hi | round: 2 }}%; }
+{%- endfor %}
+{%- comment %} Where the design is going {% endcomment %}
+{%- assign n = c.design.stages.size %}
+{%- assign S = 100.0 | divided_by: n %}
+{%- assign f = S | times: 0.12 %}
+  .morph { height: calc({{ n }} * 38svh + 100svh); }
+{%- for s in c.design.stages %}
+  {%- assign i = forloop.index0 %}  {%- if forloop.first %}{% assign a = 0 %}{% else %}{% assign a = i | times: S | minus: f %}{% endif %}
+  {%- if forloop.last %}{% assign b = 100 %}{% else %}{% assign b = i | plus: 1 | times: S | plus: f %}{% endif %}
+  {%- if forloop.first and forloop.last %}{% assign kind = "" %}{% elsif forloop.first %}{% assign kind = "first" %}{% elsif forloop.last %}{% assign kind = "last" %}{% else %}{% assign kind = "mid" %}{% endif %}
+  {%- comment %} A picture followed by a stage that keeps it (repeat: true) fades in and then stays. {% endcomment %}
+  {%- assign nxt = c.design.stages[forloop.index] %}
+  {%- assign ikind = kind %}
+  {%- unless forloop.last %}{% if nxt contains "repeat" %}{% if nxt.repeat %}{% assign ikind = "last" %}{% endif %}{% endif %}{% endunless %}
+  {%- if kind == "" %}
+  .m-stage:nth-child(1) .m-img, .m-stage:nth-child(1) .m-chip, .m-stage:nth-child(1) .lab { opacity: 1; }
+  {%- else %}
+  .m-stage:nth-child({{ forloop.index }}) .m-img { --a: {{ a | round: 2 }}%; --b: {{ b | round: 2 }}%; animation-name: fade-{{ ikind }}; }
+  .m-stage:nth-child({{ forloop.index }}) .m-chip { --a: {{ a | round: 2 }}%; --b: {{ b | round: 2 }}%; animation-name: fade-{{ kind }}; }
+  .m-stage:nth-child({{ forloop.index }}) .lab { --a: {{ a | round: 2 }}%; --b: {{ b | round: 2 }}%; animation-name: st-{{ kind }}; }
+  .m-steps li:nth-child({{ forloop.index }}) b { --a: {{ a | round: 2 }}%; --b: {{ b | round: 2 }}%; animation-name: n-{{ kind }}; }
+  {%- endif %}
+{%- endfor %}
+{%- comment %} The pilot: card k follows passage k {% endcomment %}
+{%- assign np = c.pilot.excerpt.passages.size %}
+  .pilot-body { timeline-scope:{% for p in c.pilot.excerpt.passages %} --pb{{ forloop.index }}{% unless forloop.last %},{% endunless %}{% endfor %}; }
+{%- for p in c.pilot.excerpt.passages %}
+  {%- if forloop.first and forloop.last %}{% assign kind = "first" %}{% assign r = "cover 0% cover 100%" %}{% elsif forloop.first %}{% assign kind = "first" %}{% assign r = "cover 0% cover calc(100% - 50vh)" %}{% elsif forloop.last %}{% assign kind = "last" %}{% assign r = "cover 50vh cover 100%" %}{% else %}{% assign kind = "mid" %}{% assign r = "cover 50vh cover calc(100% - 50vh)" %}{% endif %}
+  .pb{{ forloop.index }} { view-timeline: --pb{{ forloop.index }} block; animation-name: pb-{{ kind }}; animation-timeline: --pb{{ forloop.index }}; animation-range: {{ r }}; }
+{%- endfor %}
+{%- comment %} One card per passage. A card without a passage of its own stays as it is (shown). {% endcomment %}
+{%- for k in c.pilot.cards %}
+  {%- assign nx = forloop.index | plus: 1 %}
+  {%- if forloop.index > np %}
+  {%- elsif np == 1 %}
+  .ev-card:nth-child(1) { opacity: 1; }
+  {%- elsif forloop.index == 1 %}
+  .ev-card:nth-child(1) { animation-name: card-out; animation-timeline: --pb2; animation-range: cover 45vh cover 50vh; animation-fill-mode: forwards; }
+  {%- elsif forloop.index == np %}
+  .ev-card:nth-child({{ forloop.index }}) { opacity: 0; animation-name: card-in; animation-timeline: --pb{{ forloop.index }}; animation-range: cover 50vh cover 55vh; animation-fill-mode: both; }
+  {%- else %}
+  .ev-card:nth-child({{ forloop.index }}) { opacity: 0; animation-name: card-in, card-out; animation-timeline: --pb{{ forloop.index }}, --pb{{ nx }}; animation-range: cover 50vh cover 55vh, cover 45vh cover 50vh; animation-fill-mode: both, forwards; }
+  {%- endif %}
+{%- endfor %}
+{%- comment %} Team and advisors: one step per person, plus a last step where everyone is in the row {% endcomment %}
+{%- assign np = c.team.members.size | plus: c.team.advisors.size %}
+{%- assign steps = np | plus: 1 %}
+{%- assign S = 100.0 | divided_by: steps %}
+{%- assign f = S | times: 0.12 %}
+  .roster { height: calc({{ steps }} * 30svh + 100svh); }
+  .roster .stack { --fa: {{ np | times: S | plus: f | round: 2 }}%; }{%- for k in (1..np) %}
+  {%- assign i = forloop.index0 %}  {%- if forloop.first %}{% assign a = 0 %}{% assign kind = "first" %}{% else %}{% assign a = i | times: S | minus: f %}{% assign kind = "mid" %}{% endif %}
+  {%- assign b = i | plus: 1 | times: S | plus: f %}
+  {%- assign lo = i | plus: 1 | times: S | minus: f %}
+  .person:nth-child({{ forloop.index }}) { --a: {{ a | round: 2 }}%; --b: {{ b | round: 2 }}%; animation-name: st-{{ kind }}; }
+  .roster .stk:nth-child({{ forloop.index }}) { --a: {{ lo | round: 2 }}%; --b: {{ b | round: 2 }}%; }
+{%- endfor %}
+{%- endcapture %}
+
+/* ---------- The gate ---------- */
+
+@supports (animation-timeline: view()) {
+  @media (min-width: 64em) and (min-height: 37.5em) {    body {
+{{ story }}
+    }
+  }
+}

@@ -5,22 +5,26 @@
 # HOW TO EDIT
 #   - Change only what is inside "double quotes". Keep the quotes and the indentation.
 #   - To use a double quote inside a line, write \" instead.
-#   - show: true / show: false switches a line or a block on or off.
+#   - show: true / show: false switches a line, a picture or a block on or off.
 #   - true and false are written without quotes. "false" in quotes counts as true.
-#   - Pictures: put the file in assets/img/ and change the path here.
+#   - Pictures: put the file in assets/img/, write its path here, then set show: true.
+#   - Lists (stations, milestones, people, cards) can grow or shrink: the scroll story
+#     works out its own timing from how many there are. Positions and timings live in
+#     assets/site.css and assets/story.css; this file only picks from fixed choices.
 #
 # HOUSE RULES (so later edits stay consistent)
 #   1. Say a dose "left the bottle" or "was removed": the ViaPuck senses the bottle.
 #   2. Say "the ViaDose app", without naming phone platforms or stores.
 #   3. Every statement about the product must be true of what is built today.
-#   4. No claims about accuracy, health outcomes, regulation, certification or price.
-#      The one exception is the figures under how > specs. Change a figure only after
-#      measuring it, and say in its line how it was measured.
-#   5. One statistic only, in its source's own words, with the footnote.
-#   6. Keep the status line ("In development...") and the device notice as they are.
+#   4. No claims about accuracy, health outcomes, certification or price. The figures
+#      under design > stages stay plain and relatable, and must stay true of the ViaPuck.
+#   5. Every statistic in its source's own words, with a numbered footnote.
+#   6. Keep the status line short, and keep the device notice word for word.
 #   7. People first, plain language: "people who take medications", "family members",
 #      "support staff".
-#   8. Name another organization or person only with their written permission.
+#   8. Name another organization or person only with their permission.
+#   9. No street address anywhere: not in text, not in a picture, not in a video frame.
+#  10. Months that are not on record stay as the year only.
 # =============================================================================
 
 meta:
@@ -38,116 +42,329 @@ contact:
 
 header:
   home_label: "ViaDose home"                                       # Read aloud by screen readers for the logo link.
+  nav_label: "Main"
   nav_how: "How it works"
+  nav_design: "Design"
+  nav_who: "Who it's for"
+  nav_pilot: "The pilot"
   nav_privacy: "Privacy"
-  nav_about: "About"
+  nav_about: "Company"
+  nav_team: "Team"
+  nav_home: "Home"                                                 # Only in the dot menu at the side of wide screens.
   button: "Get in touch"
 
+# ---------------------------------------------------------------------------- Landing
 hero:
   eyebrow: "For people who take medications, their families and support staff"
   title: "Making sure <em>every</em> dose counts."                 # <em>...</em> sets one word in italics.
   lead: "ViaDose is developing the ViaPuck: a small sensor that sits under a standard pharmacy pill bottle and senses when a dose leaves it. If a scheduled dose does not leave the bottle, the ViaDose app tells the people you choose."
+  partner: "ViaDose provides the technology for the Center for Disability Services' proposed pilot, Every Dose, Every Door."
   button_primary: "Get in touch"
   button_secondary: "How it works"
-  status: "In development. Not available for sale."                # See house rule 6.
-  image: "assets/img/viapuck-illustration.svg"                     # Swap for a photo here, for example "assets/img/viapuck-photo.jpg".
-  image_alt: "A pill bottle standing on the ViaPuck sensor."       # Describes the picture for people who cannot see it.
-  image_label:
-    show: true                                                     # Turn off when a photo replaces the illustration.
-    text: "ViaPuck"
-  caption: "Concept illustration."
-  notification:
-    label: "ViaDose app"                                           # The small label above the example notification.
-    intro: "Example notification from the ViaDose app:"            # Read by screen readers only.
-    app: "ViaDose"
-    when: "now"
-    text: "Dose check needed · Bottle 07"
-
-how:
-  heading: "How it works"
-  lead: "Once a prescription is filled, the journey of a dose largely goes dark: it can be hard for family members and support staff to know whether a dose has left the bottle. Among new prescriptions that are filled, approximately 50% are taken incorrectly, particularly with regard to timing, dosage, frequency, and duration."   # The second sentence is the one statistic. Keep it in its source's words.
-  footnote_label: "Footnote 1"
-  steps:
-    - title: "Attach the ViaPuck."
-      text: "It attaches under a standard pharmacy pill bottle. A short setup in the app gets it ready for your bottle."
-    - title: "It senses when a dose leaves."
-      text: "The ViaPuck senses the change in weight when a dose is removed, with nothing to press."
-    - title: "The app tells the people you choose."
-      text: "If a scheduled dose does not leave the bottle, the ViaDose app tells the family members or support staff you choose, so they can check in."
-  packaging_label: "What it works with"                            # Read by screen readers only.
-  packaging:                                                       # The first line is styled as "works today", the rest as "later".
-    - tag: "Today"
-      text: "Standard pharmacy pill bottles."
-    - tag: "In development"
-      text: "Blister cards and pill organizers."
-
-  # The Specifications row. Figures sit side by side where there is room and stack on
-  # narrow screens. See house rule 4 before changing them. \u00A0 is a space that
-  # keeps a number and its unit on one line.
-  specs:
-    show: true                                                     # false = hide the whole row.
-    heading: "Specifications"
-    scope: "Measured on our prototype, on a test bench"
-    figures:
-      - label: "Lightest pill sensed"
-        value: "Under 50\u00A0mg"
-        text: "That is the weight of the whole pill, about one drop of water, and not the strength printed on the label. We sensed it on our test bench with the bottle left in place. Doing the same when the bottle is picked up and put back is what we are working on now."
-      - label: "Weighs bottles up to"
-        value: "100\u00A0g"
-        text: "That is 100 grams, about 3.5 ounces, for the bottle and everything in it, checked on our test bench with known weights. For scale, 30 of the heaviest tablets, at about 1.6 grams each, weigh about 48 grams, leaving about half for the bottle. A very large bottle can weigh more when full."
-
-  # The example phone: beside the steps on wide screens, below the specifications on narrow
-  # ones. It is an illustration, not a screenshot. It plays four screens, six seconds each. Visitors whose device asks for less motion see the first
-  # screen and a "Play animation" box instead.
-  # The sample data repeats, so change it everywhere at once:
-  #   "Bottle 07": bottle, check > notice, alt, and hero > notification > text.
-  #   7:58 AM: left > detail, check > last_value, alt.
-  #   8:00 PM: left > next_value, check > detail, alt.
-  app_demo:
-    heading: "The ViaDose app"
-    alt: "Illustration of the ViaDose app with sample data, as a family member or support staff member would see it. Four screens show in turn. Home: the morning dose left the bottle at 7:58 AM, and the next dose is this evening at 8:00 PM. Then a notification arrives: dose check needed for Bottle 07, because the 8:00 PM dose has not left the bottle yet. History: this week, from Monday to today, every dose left the bottle except this evening's. Bottle: this bottle is shared with you because the person who takes the medication approved it."   # Describes the phone for people who cannot see it. Keep it in step with the lines below.
-    caption: "Illustration of the app with sample data, as a family member or support staff member would see it. The app is in development."
-    pause: "Pause animation"
-    play: "Play animation"
+  status: "In development."                                        # See house rule 6.
+  # THE LANDING PICTURE. To swap in the new rendering, replace assets/img/hero.jpg with the new
+  # file (same name), or point this line at it. Then set its width and height in pixels below.
+  image: "assets/img/hero.jpg"
+  image_width: 900
+  image_height: 1200
+  image_alt: "Concept rendering: a slim amber ViaPuck under a pharmacy pill bottle, the same width as the bottle."
+  # THE LANDING ANIMATION. It plays once for every visitor (under 5 seconds, muted) and stops on the
+  # same concept as the picture above. show: false puts the still picture back.
+  video:
+    show: true
+    mp4: "assets/video/landing.mp4"
+    webm: "assets/video/landing.webm"
+    width: 520
+    height: 694
+    alt: "Concept animation: an amber ViaPuck settles into place, a pharmacy pill bottle lowers onto it, and the ViaPuck slims to the bottle's width."
+  caption: "Concept rendering of the ViaPuck, with the ViaDose app (sample data)."
+  phone:                                                           # The small phone beside the picture. Sample data.
     app: "ViaDose"
     bottle: "Bottle 07"
-    status: "ViaPuck connected"
-    status_detail: "Synced 2 minutes ago"
-    left:                                                          # Screen 1 (Home): a dose left the bottle.
-      kicker: "Today"
-      title: "Morning dose left the bottle"
-      detail: "7:58 AM"
-      next_label: "Next dose"
-      next_value: "Evening · 8:00 PM"
-    check:                                                         # Screen 2 (Home): a scheduled dose did not, so a notification arrives.
-      notice_from: "ViaDose · now"
-      notice: "Dose check needed · Bottle 07"                      # Keep it short: one line on the phone.
-      kicker: "This evening"
-      title: "Dose check needed"
-      detail: "The 8:00 PM dose has not left the bottle yet."
-      last_label: "Last dose removed"
-      last_value: "7:58 AM"                                         # Keep the label and this value short: one line on the phone.
-    history:                                                       # Screen 3 (History): the week.
-      heading: "This week"
-      morning: "Morning"
-      evening: "Evening"
-      rows:                                                        # One line per day, up to seven. The last line is today. true = filled dot (a dose left the bottle), false = empty dot.
-        - { day: "Mon", morning: true, evening: true }
-        - { day: "Tue", morning: true, evening: true }
-        - { day: "Wed", morning: true, evening: true }
-        - { day: "Thu", morning: true, evening: true }
-        - { day: "Today", morning: true, evening: false }
-      left: "Dose left the bottle"                                 # Explains the filled dot.
-      none: "No removal sensed"                                    # Explains the empty dot.
-    sharing:                                                       # Screen 4 (Bottle): why this person can see the bottle.
-      heading: "Shared with you"
-      approved: "The person who takes this medication approved sharing with you."
-      promise: "Nothing is shared until they approve."
-    tabs:                                                          # The three tabs at the bottom of the phone: change the words only. Home lights up for screens 1 and 2, History for 3, Bottle for 4.
-      home: "Home"
-      history: "History"
-      bottle: "Bottle"
+    banner_from: "ViaDose · now"
+    banner_text: "Morning dose left the bottle"
+    banner_detail: "Bottle 07 · 8:05 AM"
+    today: "Today"
+    rows:                                                          # look: "good" (green tick), "plain" (white) or "check" (amber).
+      - { look: "plain", mark: "✓", title: "ViaPuck ready", detail: "8:00 AM" }
+      - { look: "good", mark: "✓", title: "Morning dose left the bottle", detail: "8:05 AM" }
+      - { look: "plain", mark: "·", title: "Evening dose", detail: "Scheduled 8:00 PM" }
+    shared: "Shared with"
+    people:
+      - { initial: "D", name: "Daughter", detail: "Gets alerts" }
+      - { initial: "D", name: "Day program staff", detail: "Gets alerts" }
 
+# ---------------------------------------------------------------------------- How it works
+how:
+  heading: "How it works"
+  lead: "Once a prescription is filled, the journey of a dose largely goes dark: it can be hard for family members and support staff to know whether a dose has left the bottle. Among new prescriptions that are filled, approximately 50% are taken incorrectly, particularly with regard to timing, dosage, frequency, and duration."   # The second sentence is a statistic. Keep it in its source's words (footnote 1).
+  footnote_label: "Footnote 1"
+  sample_note: "One bottle, one day. Sample data."
+  # One moment of the day per line. The pictures belong to the first four lines, in order;
+  # a fifth line would show without a picture.
+  stations:
+    - { time: "8:00", ampm: "AM", part: "Morning", title: "Attach the ViaPuck.", text: "It attaches under a standard pharmacy pill bottle." }
+    - { time: "8:01", ampm: "AM", part: "Setup", title: "Set it up in the app.", text: "A short setup in the app gets it ready for your bottle." }
+    - { time: "8:05", ampm: "AM", part: "Morning", title: "It senses when a dose leaves.", text: "The ViaPuck senses the change in weight when a dose is removed, with nothing to press." }
+    - { time: "8:00", ampm: "PM", part: "Evening", title: "The app tells the people you choose.", text: "If a scheduled dose does not leave the bottle, the ViaDose app tells the family members or support staff you choose, so they can check in." }
+  art:                                                             # Words inside the four pictures. Sample data.
+    app: "ViaDose"
+    bottle: "Bottle 07"
+    setup_chip_meta: "ViaDose app · 8:01 AM"
+    setup_chip_text: "ViaPuck found · Bottle 07"
+    setup_title: "Add a ViaPuck"
+    setup_step: "2 of 4"
+    setup_found: "ViaPuck found"
+    setup_found_detail: "Signal strong"
+    setup_fields:
+      - { value: "Bottle 07", label: "Bottle name" }
+      - { value: "8:00 AM · 8:00 PM", label: "Dose times" }
+      - { value: "Daughter, Day program", label: "Who hears about it" }
+    setup_button: "Finish setup"
+    readout_label: "Weight on the ViaPuck"
+    readout_event: "bottle lifted"
+    readout_value: "1 dose removed"
+    morning_from: "ViaDose · now"
+    morning_text: "Morning dose left the bottle"
+    morning_detail: "Bottle 07 · 8:05 AM"
+    today: "Today"
+    ready: "ViaPuck ready"
+    ready_time: "8:00 AM"
+    left: "Morning dose left the bottle"
+    left_time: "8:05 AM"
+    evening_today: "Today · Monday"
+    check: "Dose check needed"
+    check_detail: "The 8:00 PM dose has not left the bottle yet."
+    week: "This week"
+    days: ["M", "T", "W", "T", "F", "S", "S"]
+    am: "AM"
+    pm: "PM"
+
+# ---------------------------------------------------------------------------- Where the design is going
+# The pictures, from today's ViaPuck to the concept, then what comes next. Keep the word "Concept"
+# on every rendering. Each label's place is one of: l1, l2, l3 (left: top, middle, bottom) or
+# r1, r2, r3 (right). step and step_sub name the milestone on the bar under the picture.
+# repeat: true marks a stage that keeps the picture before it (the still page shows it only once).
+design:
+  show: true
+  eyebrow: "Where the design is going"
+  heading: "From the working ViaPuck to a seamless device"
+  stages:
+    - src: "assets/img/design-1-today.jpg"
+      alt: "Photo of today's ViaPuck: a black 3D-printed puck under a pharmacy pill bottle."
+      chip: "Today: the working ViaPuck"
+      step: "Today"
+      step_sub: "Standard pill bottles"
+      labels:
+        - { place: "l1", title: "Standard pharmacy pill bottles", text: "It attaches under a standard pharmacy pill bottle." }
+        - { place: "r1", title: "The ViaDose app", text: "An early version, with alerts for the people you choose." }
+        - { place: "r2", title: "One small pill", text: "On our test bench, it has sensed a single small pill about as light as a drop of water." }
+        - { place: "l3", title: "A month's supply", text: "It weighs a typical 30-day pharmacy bottle, bottle and pills together." }
+        - { place: "r3", title: "Built in-house", text: "Our own mechanical design and device software." }
+    - src: "assets/img/design-2-amber.jpg"
+      alt: "Concept image: the ViaPuck in a molded amber shell, shown without the bottle."
+      chip: "Concept: molded amber shell"
+      step: "Molded"
+      step_sub: "Amber shell"
+      labels:
+        - { place: "r1", title: "The bottle lifts away", text: "Same sensing inside" }
+        - { place: "l2", title: "Injection-molded amber shell", text: "Matches the pharmacy vial" }
+        - { place: "r3", title: "Floating weighing platform", text: "A subtle gap shows it moves" }
+    - src: "assets/img/design-3-slim.jpg"
+      alt: "Concept image: a slimmer amber ViaPuck, about half the height."
+      chip: "Concept: slimmer"
+      step: "Slimmer"
+      step_sub: "Half the height"
+      labels:
+        - { place: "l2", title: "About half the height", text: "A lower, slimmer shell" }
+    - src: "assets/img/design-4-on-bottle.jpg"
+      alt: "Concept image: a slim amber ViaPuck the same width as the pill bottle, so the two read as one."
+      chip: "Concept: slimmer, the same width as the bottle"
+      step: "On the bottle"
+      step_sub: "Same width"
+      labels:
+        - { place: "r1", title: "Snaps under the bottle", text: "One device, not two" }
+        - { place: "l3", title: "Same width as the bottle", text: "A seamless edge" }
+    - src: "assets/img/design-4-on-bottle.jpg"
+      repeat: true
+      alt: ""
+      chip: "Concept: what's next"
+      step: "In development"
+      step_sub: "Blister cards, pill organizers"
+      labels:
+        - { place: "l1", title: "First pilot tests", text: "With family members and support staff." }
+        - { place: "r1", title: "A custom circuit board", text: "Now in design." }
+        - { place: "l3", title: "More kinds of packaging", text: "In development: blister cards and pill organizers." }
+
+# ---------------------------------------------------------------------------- Who it's for
+# Five steps, in this order: the map beside them is drawn for exactly five.
+who:
+  eyebrow: "Who it's for"
+  heading: "Everyone who shares <em>a dose</em>"
+  lead: "ViaDose is for everyone who shares responsibility for a dose, especially when a person moves between home, day programs, respite and the hospital."
+  steps:
+    - kicker: "1 · At the center"
+      title: "People who take medications"
+      text: "Including people with developmental disabilities, at home, with family or in supported living."
+    - kicker: "2 · Then the people who help"
+      title: "Family members"
+      text: "Who carry medications through home visits and weekends, often with only a paper sheet to go on."
+      quote: "…sometimes I'm not sure whether a medication was taken or forgotten."   # Word for word from the Center's proposal.
+      quote_who: "Family caregiver, quoted in the Center's proposal"
+    - kicker: "3 · Caregiving is a team"
+      title: "Direct support professionals"
+      text: "Residential, day program and respite staff, who often give doses that someone else prepared."
+    - kicker: "4 · The care network"
+      title: "Nurses, care managers and prescribers"
+      text: "And pharmacists: everyone who needs to know about a missed dose sooner than an incident report can tell them."
+    - kicker: "5 · Around it all"
+      title: "Pharmacy benefit managers and health plans"
+      text: "For them, the prospect is better medication adherence. In a study of people with four chronic conditions, “adherence was associated with significantly lower annual inpatient hospital days, ranging from 1.18 fewer days for dyslipidemia to 5.72 fewer days for congestive heart failure.”"   # The quote is the study's own words (footnote 2).
+      footnote: 2
+      footnote_label: "Footnote 2"
+  map:                                                             # Words on the map. The map is a picture: the steps above carry the meaning.
+    person: "The person taking the medication"
+    caregivers: "Caregivers"
+    care: ["Family", "Direct support staff", "Respite", "Day programs"]
+    network: ["Nurses", "Care managers", "Prescribers and pharmacists"]
+    centers: ["Caregiver centers", "Caregiver training programs"]
+    payers: ["Pharmacy benefit managers", "Health plans"]
+
+# ---------------------------------------------------------------------------- The pilot
+# The Center's figures, quotes and proposal text are used with the Center's approval.
+# Each card belongs to the passage of the same number in the excerpt below: on wide screens the
+# card shows while its passage is read.
+pilot:
+  eyebrow: "The pilot"
+  heading: "Every Dose, Every <em>Door</em>"
+  lead: "The Center for Disability Services' proposed pilot, in its own numbers and words."
+  cards:                                                           # look: "plain", "dark" or "quote". image: a cartoon, or "".
+    - look: "plain"
+      kicker: "The pilot"
+      big: "Every Dose, Every Door"
+      big_small: true
+      text: "The Center for Disability Services will test a cross-system model for medication communication and accountability."
+      note: "The Center for Disability Services serves about 10,000 people across seven counties in upstate New York. ViaDose provides the technology for its proposed pilot, Every Dose, Every Door."
+      ref: "Excerpt: abstract"
+    - look: "plain"
+      kicker: "Where the system breaks"
+      lead: "Every record stops at its own door, while the person keeps moving."   # The Center's own words (section 1).
+      list: ["Home visits", "Day programs and respite", "Hospital and emergency room discharge", "Pharmacy changes", "Community and family living"]
+      ref: "Excerpt: section 1"
+    - look: "plain"
+      kicker: "What its records show"
+      big: "1,636"
+      text: "medication incidents recorded in 24 months"
+      mini:
+        - { value: "63%", text: "were omissions (missed doses)" }
+        - { value: "1 in 5", text: "happened at a transition between settings" }
+      ref: "Source: Center for Disability Services records (last 24 months), from its 2026 proposal \"Every Dose, Every Door\"."
+    - look: "dark"
+      kicker: "Nationally"
+      big: "1.5 million"
+      text: "More than 1.5 million people visit emergency departments for ADEs each year in the United States, and almost 500,000 require hospitalization."   # CDC's own words (footnote 3). ADE = adverse drug event.
+      footnote: 3
+      footnote_label: "Footnote 3"
+      note: "ADEs are adverse drug events."
+      ref: "Excerpt: section 3"
+    - look: "quote"
+      kicker: "In a family caregiver's words"
+      image: "assets/img/toon-checking.svg"
+      quote: "…sometimes I'm not sure whether a medication was taken or forgotten."
+      ref: "Excerpt: section 3"
+    - look: "quote"
+      kicker: "In a family caregiver's words"
+      image: "assets/img/toon-phone.svg"
+      quote: "…multiple occasions where we accidentally forgot our son's medications or double dosed him."
+      ref: "Excerpt: section 3"
+    - look: "plain"
+      kicker: "The plan"
+      big: "12 months, two waves"
+      big_small: true
+      text: "A Medication Handoff Protocol: for every dose that crosses a setting, who is alerted, who acts and by when."
+      mini_label: "Targets by December 2027"
+      mini:
+        - { value: "15+", text: "people and their support teams" }
+        - { value: "3+", text: "organizations with signed role agreements" }
+      ref: "Excerpt: sections 4 and 5"
+
+  # The typeset document: excerpts, lightly condensed, in the Center's voice ("the Center", not "we").
+  # Each passage is one highlighted block; page sets which sheet it sits on.
+  # Block types: abstract, keywords, heading, p, item (term + text), caption, table, quote, refs.
+  # cite: 1 or 2 adds a reference number after a block's text (it points to the list at the end).
+  excerpt:
+    label: "Excerpts from the Center's proposal"
+    running_head: "Every Dose, Every Door"
+    running_note: "Excerpts from the proposal · 2026"
+    title: "Every Dose, Every Door"
+    subtitle: "A cross-system medication communication and accountability model"
+    credit: "Center for Disability Services"
+    affiliation: "Lead applicant, through its Health Innovations Incubator and Technology Center (HII-Tech). Excerpts from its 2026 proposal."
+    pages: 3
+    passages:
+      - page: 1
+        blocks:
+          - { type: "abstract", term: "Abstract.", text: "The Center for Disability Services (CFDS), through its Health Innovations Incubator and Technology Center (HII-Tech), will develop and test a technology-enabled, cross-system medication communication and accountability model designed to reduce gaps during transitions between residential services, day programs, family care, pharmacies and healthcare providers. In the last 24 months, the Center recorded 1,636 medication incidents; 63% were omissions, and one in five happened at transitions between settings.", cite: 2 }
+          - { type: "keywords", term: "Keywords:", text: "medication safety; developmental disabilities; care transitions; family caregiving" }
+      - page: 1
+        blocks:
+          - { type: "heading", text: "1  The cross-system challenge" }
+          - { type: "p", text: "When a person with a developmental disability (DD) moves between settings, their medications move with them. The responsibility for those medications often does not." }
+          - { type: "p", text: "A single person may take medications prescribed by a primary care provider, a psychiatrist and a neurologist, filled by a community pharmacy and given by four different groups in one week: residential staff on weekdays, a day program at midday, a parent during a weekend home visit and a respite provider when the family needs a break. Each system keeps its own record, works under its own rules and sees only part of the picture. When a dose is missed at a handoff, three questions usually have no clear answer: Who is supposed to notice? Who needs to know? Who is responsible for acting?" }
+          - { type: "p", text: "Inside OPWDD-certified residences, medication administration is tightly structured. Trained staff give each dose under nursing oversight and document it. That structure largely ends at the door. Staff and families describe the same high-risk handoffs again and again:" }
+          - { type: "item", term: "Home visits.", text: "Weekend and holiday visits with family, where medications go home in a bag with a paper sheet and come back with no reliable record of what was taken." }
+          - { type: "item", term: "Day programs and respite.", text: "Midday doses and short stays, where a different team gives medications prepared by someone else, under a different record system." }
+          - { type: "item", term: "Hospital and emergency room discharge.", text: "Prescriptions change, but the residence, day program, family and pharmacy learn about the change at different times, if at all." }
+          - { type: "item", term: "Pharmacy changes.", text: "Refills, new packaging or a changed prescription reach the pharmacy first, while the people giving doses in each setting learn about the change later, if at all." }
+          - { type: "item", term: "Community and family living.", text: "People in supported or independent settings, or living with aging parents, who have no nurse oversight at all and whose missed doses are usually discovered only after symptoms appear." }
+          - { type: "p", text: "No current system connects all of these settings: every record stops at its own door, while the person keeps moving. Today, these systems communicate through paper sheets that travel with the person, phone calls and incident reports written after the fact." }
+      - page: 2
+        blocks:
+          - { type: "heading", text: "2  Medication incidents at the Center" }
+          - { type: "p", text: "In the last 24 months, the Center for Disability Services recorded 1,636 medication incidents. Most were missed doses: 63% were omissions. Another 21% were administration errors, meaning wrong dose, wrong medication, wrong individual or wrong route. One in five incidents (20%) happened at transitions between settings: medication not available when due, pharmacy errors, medication not sent or taken along to programs and activities.", cite: 2 }
+          - { type: "caption", term: "Table 1.", text: "Medication incidents at the Center, last 24 months.", cite: 2 }
+          - type: "table"
+            head: ["Measure", "Value"]
+            rows:
+              - ["Medication incidents recorded", "1,636"]
+              - ["Omissions (missed doses)", "63%"]
+              - ["Administration errors", "21%"]
+              - ["At transitions between settings", "20%"]
+              - ["Linked to staff action or inaction", "62%"]
+              - ["Refusals needing follow-up", "9%"]
+              - ["Needed professional follow-up", "43%"]
+              - ["Medication not available", "17%"]
+          - { type: "p", text: "Staff action or inaction accounted for 62% of incidents, which pointed to a lack of real-time prompts and shared visibility of dose status. These data show the need for a model that records each dose when it's given, flags missed doses in real time, and shares status across residences, day programs, families, pharmacies and providers." }
+      - page: 2
+        blocks:
+          - { type: "heading", text: "3  Why it matters to people with DD and families" }
+          - { type: "p", text: "Medication problems are a major, preventable public health issue. According to the CDC, more than 1.5 million people visit emergency departments each year for adverse drug events, and almost 500,000 of them are hospitalized.", cite: 1 }
+          - { type: "p", text: "For people with DD, the risk is higher. Missed doses of anti-seizure, psychiatric, cardiac or endocrine medications can lead to seizures, behavioral crises, emergency room visits and hospitalization. Each of these creates another transition and more risk. Many people the Center supports cannot reliably tell someone that a dose was missed. Families carry the coordination work between systems with little information and no clear person to call." }
+      - page: 2
+        blocks:
+          - { type: "quote", text: "Keeping track of my family member's medications means making sure the right pills are taken at the right time - and checking whether they were actually taken. We've had missed doses, and sometimes I'm not sure whether a medication was taken or forgotten. I want to support their independence, but I also worry about medication mistakes.", who: "(Family caregiver)" }
+      - page: 2
+        blocks:
+          - { type: "quote", text: "The pandemic caused such high stress in our family; there were multiple occasions where we accidentally forgot our son's medications or double dosed him. Those calls to Poison Control were some of the worst experiences of my life.", who: "(Family caregiver)" }
+          - { type: "p", text: "Two things are missing: a shared, real-time signal that a medication dose was missed, and an agreement among systems on who acts on it." }
+      - page: 3
+        blocks:
+          - { type: "heading", text: "4  Plan of action" }
+          - { type: "p", text: "At its core is a Medication Handoff Protocol: written role agreements among service systems that define, for every dose that crosses a setting, who is alerted when it is missed, who acts and by when, how it is documented and how the information reaches the pharmacy, the prescriber and the care manager. Small smart pucks sit under each participant's existing pill bottles, with no change to their prescriptions, and notify the agreed people when a scheduled dose is missed. Pucks carry only a Center-assigned code, and alerts contain no names or health information. The protocol itself is device-agnostic." }
+          - { type: "p", text: "The pilot starts in two waves. Wave 1 begins inside the Center, where residential, day, respite and clinical services already operate under one set of privacy policies. Wave 2 adds external partners once their agreements are in place." }
+          - { type: "item", term: "Phase 1, co-design and Wave 1 launch (January–March 2027).", text: "An Advisory and Design Team of people with developmental disabilities and family members, co-chaired by a paid self-advocate Co-Design Lead, maps current handoffs and drafts version 1 of the protocol. Each participant starts with 2–4 weeks of passive recording, which gives a real baseline of missed doses at each handoff before the protocol is switched on." }
+          - { type: "item", term: "Phase 2, Wave 2 expansion (April–June 2027).", text: "Internal role agreements among the Center's care coordination, pharmacy and discharge planning teams; additional individuals, including people living with family or in supported settings; the hospital-discharge handoff; and protocol version 2." }
+          - { type: "item", term: "Phase 3, full operation and refinement (July–October 2027).", text: "Monthly cross-system huddles of partners and the Advisory Team review every missed-dose event, response times and points of confusion." }
+          - { type: "item", term: "Phase 4, evaluation, toolkit and dissemination (November–December 2027).", text: "Evaluation, the Medication Handoff Toolkit and a lessons-learned report, shared with the Council, OPWDD providers, Care Coordination Organizations and family networks." }
+          - { type: "heading", text: "5  Intended results: targets by December 2027" }
+          - { type: "p", text: "A protocol tested in real use for 7–9 months across 4 types of handoff; signed role agreements among at least 3 organizations; at least 15 individuals and their support teams served; measurable improvement in how quickly missed doses are caught and resolved at handoffs; and a replicable toolkit any provider can adopt." }
+          - type: "refs"
+            heading: "References"
+            items:
+              - "Centers for Disease Control and Prevention. FastStats: Medication Safety Data. April 17, 2024."
+              - "Center for Disability Services. Every Dose, Every Door. Proposal to the New York State Council on Developmental Disabilities, Innovations Small Grants, 2026."
+
+# ---------------------------------------------------------------------------- Privacy
 privacy:
   heading: "Privacy"
   points:
@@ -157,48 +374,134 @@ privacy:
       text: "In the ViaDose app, family members and support staff can see a bottle's activity only after you approve sharing with them."
     - title: "It senses the bottle, not the person."
       text: "The ViaPuck is designed to sense when a dose leaves the bottle. It cannot tell who took a dose out, or whether the dose was swallowed. It works alongside the family members and support staff who provide care. It does not replace them or the records they keep. It is not an emergency alert."
+    - title: "Health information stays out."
+      text: "In our planned first pilot, each ViaPuck will carry only a code assigned by the care provider, and alerts will read like \"Dose check needed · Bottle 07\". No names, medication names or diagnoses go to ViaDose. Before we handle any health information, a HIPAA business associate agreement and a security risk analysis come first. For our long-term platform, we are working with Troy Web Consulting, a Capital Region firm that has built HIPAA-compliant remote patient monitoring software."
 
+# ---------------------------------------------------------------------------- Company milestones
+# One milestone per line, oldest first. when: the date as shown (house rule 10: a month only
+# when it is on record). Pictures sit at a fixed height, side by side.
+# position (for a picture): "center" or "top" (keeps faces in view when the picture is cropped).
 about:
-  heading: "About"
+  eyebrow: "About"
+  heading: "Company <em>milestones</em>"
   intro: "ViaDose, Inc. is an engineering company in Troy, New York. We design and build the ViaPuck and the ViaDose app ourselves, for people who take medications and for the family members and support staff who help them."
-  extra_line:
-    show: false                                                    # An optional extra sentence under the intro.
-    text: ""
-  today_label: "What we've built"
-  today:
-    - "A working ViaPuck prototype that has sensed single pills on our test bench"
-    - "An early version of the ViaDose app, with alerts for the people you choose"
-    - "Our own mechanical design and device software"
-  next_label: "What's next"
-  next:
-    - "First pilot tests with family members and support staff"
-    - "A slimmer ViaPuck"
-    - "A custom circuit board, now in design"
-    - "More kinds of packaging"
-  timeline_label: "Timeline"                                       # Read by screen readers only.
-  timeline:
-    - year: "2024"
-      text: "First proof of concept."
-    - year: "2025"
-      text: "Interviews with clinicians and others, through a National Science Foundation (NSF) I-Corps cohort at Rensselaer Polytechnic Institute (RPI)."
-    - year: "2026"
-      text: "Working ViaPuck prototype and the first ViaDose app. ViaDose, Inc. incorporated. Grand prize, RPI Severino Center business model competition."
-  founder:
-    photo: "assets/img/ammar-barbee.jpg"
-    photo_alt: ""                                                  # Left empty on purpose: the name is right beside the photo.
-    name: "Ammar Barbee"
-    title: "Founder and CEO"
-    bio: "Ammar has a bachelor's degree in mechanical engineering from Rensselaer Polytechnic Institute (2025) and is finishing his master's degree there. His background is in manufacturing research."
-  team_line:
-    show: true
-    text: "With Pol del Castillo, Founding Engineer (firmware and sensing)."
-  address:
-    show: false                                                    # true = show a street address under the company name in the footer.
-    text: ""
-  status_note:
-    label: "Where it stands"
-    lead: "The ViaPuck is a working prototype. It is still in development and is not for sale."
-    fcc: "This device has not been authorized as required by the rules of the Federal Communications Commission. This device is not, and may not be, offered for sale or lease, or sold or leased, until authorization is obtained."   # Required wording. Do not change or remove.
+  milestones:
+    - when: "2024"
+      title: "First proof of concept."
+      text: ""
+    - when: "Spring 2025"
+      title: "NSF I-Corps at RPI."
+      text: "We took part in RPI's NSF I-Corps cohort in spring 2025, with I-Corps mentors Prof. Clint Ballinger and Prof. Jason Kuruzovich of RPI. Our customer discovery has since grown to more than 100 conversations with clinicians, pharmacies, health-technology companies and caregivers."
+      badge: { show: true, title: "NSF I-Corps", text: "RPI I-Corps cohort, 2025" }
+    - when: "2026"
+      title: "RPI Ignite Activator."
+      text: "Startup program, 2026."
+    - when: "2026"
+      title: "Business Plan Grand Prize."
+      text: "$7,500, RPI Severino Center, 2026."
+      pictures:
+        - { show: true, src: "assets/img/severino-grand-prize.jpg", width: 338, height: 600, position: "center", alt: "Ammar Barbee holding the $7,500 Business Plan Grand Prize check from RPI's Severino Center, with three people from the center.", caption: "Accepting the Business Plan Grand Prize at RPI's Severino Center, 2026." }
+    - when: "2026"
+      title: "Rensselaer Venture Internship Program."
+      text: "Award to our founding engineer, 2026."
+      pictures:
+        - { show: true, src: "assets/img/pol-del-castillo.jpg", width: 480, height: 480, position: "top", alt: "Pol del Castillo.", caption: "Pol del Castillo, Founding Engineer." }
+    - when: "July 2026"
+      title: "ViaDose, Inc. incorporated. Entrepreneur-in-Residence at Tech Valley Center of Gravity."
+      text: "Our home: Tech Valley Center of Gravity, in the Quackenbush building in Troy."
+      pictures:                                                    # logo: an organization's logo, shown in a small white box on the picture.
+        - { show: true, src: "assets/img/tvcog-building.jpg", width: 274, height: 184, position: "center", alt: "The building that houses Tech Valley Center of Gravity, on a street corner in downtown Troy.", caption: "Tech Valley Center of Gravity, Troy, New York.", logo: "assets/img/logo-tvcog.png", logo_width: 470, logo_height: 120, logo_alt: "Tech Valley Center of Gravity" }
+      walk:                                                        # A 5-second walk through the space (off for now: the building picture above replaced it). Visitors who ask for less motion see the still.
+        show: false
+        moving: "assets/img/tvcog-walk.webp"
+        still: "assets/img/tvcog-walk-still.jpg"
+        width: 640
+        height: 360
+        alt: "A short walk through Tech Valley Center of Gravity: shared workshop space with looms and pallet-wood desks."
+        logo: "assets/img/logo-tvcog.png"
+        logo_alt: "Tech Valley Center of Gravity"
+    - when: "November 2026"
+      title: "Caregiver Nation Summit and Capitol Hill."
+      text: "In November 2026 we attended the Caregiver Nation Summit in Washington, DC, and joined advocacy meetings on Capitol Hill on behalf of the National Alliance for Caregiving, including one with Rep. Paul Tonko of New York and his staff."
+      more: "Caregiving leaders who have offered us their support informally include Rita Choula, Senior Director of Caregiving at the AARP Public Policy Institute; Havi Nguyen, founder and CEO of Abby Care; and Gaby Naranjo, who directs a caregiver center at Northwell Health."
+      pictures:
+        - { show: true, src: "assets/img/tonko-visit.jpg", width: 450, height: 600, position: "center", alt: "Pol del Castillo and Ammar Barbee with Rep. Paul Tonko and two fellow advocates outside his office in Washington, DC.", caption: "With Rep. Paul Tonko on Capitol Hill, November 2026." }
+        - { show: true, src: "assets/img/summit-havi.jpg", width: 450, height: 600, position: "center", alt: "Pol del Castillo, Havi Nguyen and Ammar Barbee in front of the Caregiver Nation Summit backdrop.", caption: "With Havi Nguyen of Abby Care at the Caregiver Nation Summit, November 2026." }
+        - { show: false, src: "assets/img/summit-team.jpg", width: 450, height: 600, position: "center", alt: "Ammar Barbee and Pol del Castillo in front of the Caregiver Nation Summit backdrop.", caption: "At the Caregiver Nation Summit, Washington, DC." }   # Off for now. Put summit-team.jpg in assets/img/ before switching it on.
+    - when: "2026"
+      title: "The technology for a proposed pilot."
+      text: "The Center for Disability Services serves about 10,000 people across seven counties in upstate New York. ViaDose provides the technology for its proposed pilot, Every Dose, Every Door."
+
+# ---------------------------------------------------------------------------- Team and advisors
+team:
+  eyebrow: "Team and advisors"
+  heading: "The people <em>behind it</em>"
+  team_tag: "Team"
+  advisor_tag: "Advisor"
+  members:
+    - photo: "assets/img/ammar-barbee.jpg"
+      photo_alt: ""                                                # Left empty on purpose: the name is right beside the photo.
+      name: "Ammar Barbee"
+      title: "Founder and CEO"
+      bio:                                                         # One line per paragraph.
+        - "Ammar is completing his M.S. in Mechanical Engineering at Rensselaer Polytechnic Institute, where he earned his B.S. in 2025. His research at RPI's Center for Smart Convergent Manufacturing Systems sits at the intersection of manufacturing, AI and robotics. As a manufacturing engineering intern on Tesla's Optimus humanoid robot, he owned the process for a highly sensorized limb sub-assembly."
+        - "Ammar's motivation is personal. He experienced caregiving through his sister, who cared for their father in the weeks before he passed, and saw the toll that responsibility takes on caregivers."
+    - photo: "assets/img/pol-del-castillo.jpg"
+      photo_alt: ""
+      name: "Pol del Castillo"
+      title: "Founding Engineer"
+      bio:
+        - "Pol leads the ViaPuck's sensing and device software: the sensor fusion, filtering and wireless link behind its dose signal. He wrote the puck's firmware and built the first version of the ViaDose app."
+        - "He is an M.S. candidate in Mechanical Engineering at RPI, in the John Wen Research Group, where his research brings force and torque sensing into robotic grippers. He holds a B.S. in Mechanical Engineering from Georgia Southern University."
+  advisors:
+    - name: "Rich Pascoe"
+      initials: "RP"
+      photo: "assets/img/advisor-pascoe.jpg"                       # Path to a photo, or "" for the initials.
+      role: "Board Advisor"
+      text: "CEO of Acertis Pharmaceuticals and a board member of HMR Veterans Services. Advises on the specialty pharmacy market and on medication management in state veterans homes."
+    - name: "Dr. Randy Stewart"
+      initials: "RS"
+      photo: "assets/img/advisor-stewart.jpg"
+      role: "Strategy"
+      text: "Associate Director of RPI's Severino Center and a multi-time CEO. Ammar's mentor for more than four years."
+    - name: "Dr. Eric Ledet"
+      initials: "EL"
+      photo: "assets/img/advisor-ledet.jpg"
+      role: "Intellectual property and sensing"
+      text: "Director of RPI's Severino Center and a medical device expert."
+    - name: "Prof. Johnson Samuel"
+      initials: "JS"
+      photo: "assets/img/advisor-samuel.jpg"
+      role: "Manufacturing"
+      text: "Director of CSCMS, a New York State Center for Advanced Technology at RPI, and an expert in smart devices and manufacturing."
+    - name: "Vikram Agrawal"
+      initials: "VA"
+      photo: ""
+      role: "Design partner"
+      text: "Co-founder and CEO of LevRx, a pharmacy price transparency platform that works with health plans and pharmacy benefit managers."
+
+# The scrolling strip of names near the bottom of the page. Names only for now; logos can
+# replace them later, each with its organization's OK.
+supporters:
+  label: "Supporters and partners"
+  pause: "Pause scrolling"
+  play: "Play scrolling"
+  partners:                                                        # logo: a file in assets/img/, or "" to show the name. With a logo, give its width and height in pixels.
+    - { name: "Center for Disability Services · HII-Tech", logo: "" }
+    - { name: "Rensselaer Polytechnic Institute", logo: "assets/img/logo-rpi.png", width: 199, height: 120 }
+    - { name: "RPI Severino Center", logo: "" }
+    - { name: "CSCMS at RPI", logo: "assets/img/logo-cscms.png", width: 521, height: 68 }
+    - { name: "Tech Valley Center of Gravity", logo: "assets/img/logo-tvcog.png", width: 470, height: 120 }
+    - { name: "Troy Web Consulting", logo: "" }
+    - { name: "Care Design NY", logo: "" }
+    - { name: "LevRx", logo: "" }
+
+# "Where it stands", with the required device notice, just above the contact block.
+stands:
+  label: "Where it stands"
+  lead: "The ViaPuck works today and is in development toward release. FCC authorization is under way: the ViaPuck uses an FCC-certified radio module, and the finished device will be tested before it is offered."
+  notice_label: "Required notice"
+  fcc: "This device has not been authorized as required by the rules of the Federal Communications Commission. This device is not, and may not be, offered for sale or lease, or sold or leased, until authorization is obtained."   # Required wording. Do not change or remove.
 
 closing:
   heading: "Get in touch"                                          # The section's name, also read by screen readers.
@@ -207,11 +510,19 @@ closing:
 
 footer:
   company: "© 2026 ViaDose, Inc. · Troy, New York"
+  address:
+    show: false                                                    # true = show a street address under the company name. See house rule 9.
+    text: ""
   site_privacy: "This website sets no cookies and loads no analytics or third-party scripts. Our web host keeps standard server logs."
   accessibility: "We want this website to work for everyone. If something does not, tell us at"   # The contact email is added after this line.
-  sources_label: "Source"
-  source_text: "Neiman AB, Ruppar T, Ho M, et al. CDC Grand Rounds: Improving Medication Adherence for Chronic Disease Management — Innovations and Opportunities. MMWR Morb Mortal Wkly Rep 2017;66(45):1248–1251."
-  source_url: "https://www.cdc.gov/mmwr/volumes/66/wr/mm6645a2.htm"
+  sources_label: "Sources"
+  sources:                                                         # Numbered in this order; the numbers match the footnote marks on the page.
+    - text: "Neiman AB, Ruppar T, Ho M, et al. CDC Grand Rounds: Improving Medication Adherence for Chronic Disease Management — Innovations and Opportunities. MMWR Morb Mortal Wkly Rep 2017;66(45):1248–1251."
+      url: "https://www.cdc.gov/mmwr/volumes/66/wr/mm6645a2.htm"
+    - text: "Roebuck MC, Liberman JN, Gemmill-Toyama M, Brennan TA. Medication Adherence Leads To Lower Health Care Use And Costs Despite Increased Drug Spending. Health Affairs 2011;30(1):91–99."
+      url: "https://doi.org/10.1377/hlthaff.2009.1087"
+    - text: "Centers for Disease Control and Prevention. FastStats: Medication Safety Data. April 17, 2024."
+      url: "https://www.cdc.gov/medication-safety/data-research/facts-stats/index.html"
   source_back: "Back to text"
   cdc_note: "Citing the Centers for Disease Control and Prevention (CDC) does not imply its endorsement."
   updated: "Last updated December 2026"

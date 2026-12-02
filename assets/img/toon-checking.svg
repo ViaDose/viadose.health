@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" width="600" height="300">
+<rect width="600" height="300" fill="#fdf3e6"/><rect x="0" y="232" width="600" height="68" fill="#f3e2cb"/>
+<rect x="70" y="196" width="460" height="16" rx="6" fill="#c98a5a"/><rect x="96" y="212" width="12" height="70" fill="#b07445"/><rect x="492" y="212" width="12" height="70" fill="#b07445"/>
+<circle cx="180" cy="92" r="30" fill="#8d5a3b"/><path d="M150 84q30-40 60 0" fill="#2b1a10"/><rect x="140" y="124" width="80" height="80" rx="34" fill="#534ab7"/>
+<circle cx="410" cy="104" r="28" fill="#e0b48f"/><path d="M382 96q28-34 56 0" fill="#6b3f1d"/><rect x="372" y="134" width="76" height="70" rx="32" fill="#2f8a52"/>
+<rect x="270" y="150" width="34" height="46" rx="6" fill="#d9782a"/><rect x="266" y="140" width="42" height="14" rx="4" fill="#fff"/><rect x="274" y="166" width="26" height="14" rx="2" fill="#fff8ee"/>
+<rect x="316" y="176" width="56" height="20" rx="5" fill="#cecbf6"/><circle cx="330" cy="186" r="4" fill="#534ab7"/><circle cx="344" cy="186" r="4" fill="#fff"/><circle cx="358" cy="186" r="4" fill="#534ab7"/>
+<circle cx="300" cy="62" r="34" fill="#fff" stroke="#c98a16" stroke-width="3"/><text x="300" y="76" text-anchor="middle" font-size="40" font-weight="700" fill="#c98a16" font-family="Georgia">?</text>
+<circle cx="252" cy="98" r="6" fill="#fff" stroke="#c98a16" stroke-width="2"/><circle cx="234" cy="110" r="4" fill="#fff" stroke="#c98a16" stroke-width="2"/>
+</svg>

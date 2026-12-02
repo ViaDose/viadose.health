@@ -12,9 +12,9 @@
 <meta name="robots" content="noindex">
 {%- endif %}
 <link rel="canonical" href="{{ c.meta.url | escape }}">
-<meta name="theme-color" content="#0f0a20">
+<meta name="theme-color" content="#f8f7f4">
 <meta name="color-scheme" content="light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -28,7 +28,10 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{{ c.meta.social_image_alt | escape }}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="assets/site.css">
+{%- comment %} The build time on the style sheet links makes every browser fetch the new styles after each change, instead of pairing a new page with old cached styles. {% endcomment %}
+{%- assign built = site.time | date: "%Y%m%d%H%M%S" %}
+<link rel="stylesheet" href="assets/site.css?v={{ built }}">
+<link rel="stylesheet" href="assets/story.css?v={{ built }}">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -39,184 +42,519 @@
   "logo": {{ c.meta.url | append: "icon-192.png" | jsonify }},
   "email": {{ c.contact.email | jsonify }},
   "foundingDate": {{ c.meta.founding_date | jsonify }},
-  "founder": { "@type": "Person", "name": {{ c.about.founder.name | jsonify }} },
+  "founder": { "@type": "Person", "name": {{ c.team.members[0].name | jsonify }} },
   "address": { "@type": "PostalAddress", "addressLocality": "Troy", "addressRegion": "NY", "addressCountry": "US" }
 }
 </script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to main content</a>
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="g-amber" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e5732b"/><stop offset=".25" stop-color="#f0a04b"/><stop offset="1" stop-color="#c9621f"/></linearGradient>
+<linearGradient id="g-cap" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f8f7f4"/><stop offset=".25" stop-color="#ffffff"/><stop offset="1" stop-color="#dcd8ee"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f2ec"/><stop offset=".25" stop-color="#ffffff"/><stop offset="1" stop-color="#e3dfd6"/></linearGradient>
+<linearGradient id="g-puck" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a24d17"/><stop offset=".25" stop-color="#e08d3f"/><stop offset="1" stop-color="#83390d"/></linearGradient>
+<linearGradient id="g-puck-shade" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#2a1205" stop-opacity="0"/><stop offset="1" stop-color="#2a1205" stop-opacity=".38"/></linearGradient>
+<radialGradient id="g-led"><stop offset="0" stop-color="#eeedfe" stop-opacity=".95"/><stop offset="1" stop-color="#cecbf6" stop-opacity="0"/></radialGradient>
+</defs></svg>
 
-<header class="site-header on-dark">
+<header class="site-header">
   <div class="wrap header-row">
     <a class="lockup" href="#top" aria-label="{{ c.header.home_label | escape }}">
-      <img src="assets/img/viadose-logomark.png" alt="" width="36" height="36">
+      <img src="icon-192.png" alt="" width="32" height="32">
       <span class="wordmark" aria-hidden="true"><span class="via">Via</span><span class="dose">Dose</span></span>
     </a>
-    <nav class="site-nav" aria-label="Main">
+    <nav class="site-nav" aria-label="{{ c.header.nav_label | escape }}">
       <ul role="list">
         <li><a href="#how">{{ c.header.nav_how | escape }}</a></li>
+        <li><a href="#design">{{ c.header.nav_design | escape }}</a></li>
+        <li><a href="#who">{{ c.header.nav_who | escape }}</a></li>
+        <li><a href="#pilot">{{ c.header.nav_pilot | escape }}</a></li>
         <li><a href="#privacy">{{ c.header.nav_privacy | escape }}</a></li>
         <li><a href="#about">{{ c.header.nav_about | escape }}</a></li>
+        <li><a href="#team">{{ c.header.nav_team | escape }}</a></li>
       </ul>
     </nav>
-    <a class="btn btn-light btn-small header-cta" href="#contact">{{ c.header.button | escape }}</a>
+    <a class="btn btn-dark btn-small header-cta" href="#contact">{{ c.header.button | escape }}</a>
   </div>
+  <span class="nav-progress" aria-hidden="true"></span>
 </header>
+
+<nav class="side-nav" aria-hidden="true">
+  <a class="sn sn-home" href="#top" tabindex="-1"><i></i><span>{{ c.header.nav_home | escape }}</span></a>
+  <a class="sn sn-how" href="#how" tabindex="-1"><i></i><span>{{ c.header.nav_how | escape }}</span></a>
+  <a class="sn sn-design" href="#design" tabindex="-1"><i></i><span>{{ c.header.nav_design | escape }}</span></a>
+  <a class="sn sn-who" href="#who" tabindex="-1"><i></i><span>{{ c.header.nav_who | escape }}</span></a>
+  <a class="sn sn-pilot" href="#pilot" tabindex="-1"><i></i><span>{{ c.header.nav_pilot | escape }}</span></a>
+  <a class="sn sn-privacy" href="#privacy" tabindex="-1"><i></i><span>{{ c.header.nav_privacy | escape }}</span></a>
+  <a class="sn sn-about" href="#about" tabindex="-1"><i></i><span>{{ c.header.nav_about | escape }}</span></a>
+  <a class="sn sn-team" href="#team" tabindex="-1"><i></i><span>{{ c.header.nav_team | escape }}</span></a>
+</nav>
 
 <main id="main">
 
-  <section class="hero on-dark" aria-labelledby="hero-h">
-    <div class="wrap hero-grid">
-      <div class="hero-copy">
-        <p class="eyebrow">{{ c.hero.eyebrow | escape }}</p>
-        <h1 id="hero-h">{{ c.hero.title }}</h1>
-        <p class="lead">{{ c.hero.lead | escape }}</p>
+  {%- assign h = c.hero %}
+  <section class="landing" aria-labelledby="hero-h">
+    <div class="wrap landing-grid">
+      <div class="landing-copy">
+        <p class="eyebrow">{{ h.eyebrow | escape }}</p>
+        <h1 id="hero-h">{{ h.title }}</h1>
+        <p class="lead">{{ h.lead | escape }}</p>
+        <p class="land-proof"><span class="proof-dot" aria-hidden="true"></span><span>{{ h.partner | escape }}</span></p>
         <div class="actions">
-          <a class="btn btn-light" href="#contact">{{ c.hero.button_primary | escape }}</a>
-          <a class="btn btn-ghost" href="#how">{{ c.hero.button_secondary | escape }}</a>
+          <a class="btn btn-dark" href="#contact">{{ h.button_primary | escape }}</a>
+          <a class="btn btn-outline" href="#how">{{ h.button_secondary | escape }}</a>
         </div>
-        <p class="status"><span class="status-dot" aria-hidden="true"></span>{{ c.hero.status | escape }}</p>
+        <p class="status"><span class="status-dot" aria-hidden="true"></span>{{ h.status | escape }}</p>
       </div>
-      <figure class="hero-art">
-        <div class="art-stage">
-          <div class="notice">
-            <p class="notice-label" aria-hidden="true">{{ c.hero.notification.label | escape }}</p>
-            <div class="notice-chip">
-              <img class="chip-icon" src="icon-192.png" alt="" width="36" height="36">
-              <div>
-                <p class="chip-meta"><span class="visually-hidden">{{ c.hero.notification.intro | escape }} </span>{{ c.hero.notification.app | escape }} · {{ c.hero.notification.when | escape }}</p>
-                <p class="chip-text">{{ c.hero.notification.text | escape }}</p>
-              </div>
-            </div>
-          </div>
-          <div class="art-frame">
-            <img class="art-img" src="{{ c.hero.image | escape }}" alt="{{ c.hero.image_alt | escape }}" width="400" height="496">
-            {%- if c.hero.image_label.show %}
-            <span class="art-label" aria-hidden="true">{{ c.hero.image_label.text | escape }}</span>
-            {%- endif %}
+      <figure class="land-fig">
+        <div class="land-art">
+          {%- comment %} The animation plays once, muted, for every visitor, and stops on the concept (under 5 seconds, so it needs no pause button). The still picture is kept for when the animation is switched off. {% endcomment %}
+          {%- assign hv = h.video %}
+          {%- if hv.show %}
+          <video class="land-video" autoplay muted playsinline preload="auto" width="{{ hv.width }}" height="{{ hv.height }}" aria-label="{{ hv.alt | escape }}">
+            <source src="{{ hv.mp4 | escape }}" type="video/mp4">
+            <source src="{{ hv.webm | escape }}" type="video/webm">
+          </video>
+          {%- endif %}
+          <img class="land-img{% if hv.show %} has-video{% endif %}" src="{{ h.image | escape }}" alt="{{ h.image_alt | escape }}" width="{{ h.image_width }}" height="{{ h.image_height }}">
+          {%- assign ph = h.phone %}
+          <div class="land-phone" aria-hidden="true">
+            <div class="ph"><div class="ph-screen has-banner">
+              <div class="ph-banner"><span class="ph-banner-from"><i class="ico"></i>{{ ph.banner_from | escape }}</span><span class="ph-banner-text">{{ ph.banner_text | escape }}</span><span>{{ ph.banner_detail | escape }}</span></div>
+              <div class="ph-top"><i class="ico"></i><b>{{ ph.app | escape }}</b><span>{{ ph.bottle | escape }}</span></div>
+              <p class="ph-h">{{ ph.today | escape }}</p>
+              {%- for r in ph.rows %}
+              <div class="ph-row is-{{ r.look | escape }}"><span class="ph-mark">{{ r.mark | escape }}</span><span><b>{{ r.title | escape }}</b>{{ r.detail | escape }}</span></div>
+              {%- endfor %}
+              <p class="ph-h">{{ ph.shared | escape }}</p>
+              {%- for p in ph.people %}
+              <div class="ph-row is-plain"><span class="ph-mark">{{ p.initial | escape }}</span><span><b>{{ p.name | escape }}</b>{{ p.detail | escape }}</span></div>
+              {%- endfor %}
+            </div></div>
           </div>
         </div>
-        <figcaption>{{ c.hero.caption | escape }}</figcaption>
+        <figcaption>{{ h.caption | escape }}</figcaption>
       </figure>
     </div>
   </section>
 
-  <section class="section" id="how" aria-labelledby="how-h">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="how-h">{{ c.how.heading | escape }}</h2>
-        <p class="lead">{{ c.how.lead | escape }}<sup class="fn-ref"><a href="#fn1" id="fnref1" aria-label="{{ c.how.footnote_label | escape }}">1</a></sup></p>
-      </div>
-      <div class="how-grid">
-        <div class="how-steps">
-          <ol class="steps" role="list">
-            {%- for step in c.how.steps %}
-            <li>
-              <h3>{{ step.title | escape }}</h3>
-              <p>{{ step.text | escape }}</p>
+  {%- assign w = c.how %}
+  {%- assign a = c.how.art %}
+  <section class="how" id="how" aria-labelledby="how-h">
+    <div class="stations how-stations">
+      <div class="st-stage wrap">
+        <div class="section-head">
+          <h2 id="how-h">{{ w.heading | escape }}</h2>
+          <p class="lead">{{ w.lead | escape }}<sup class="fn-ref"><a href="#fn1" id="fnref1" aria-label="{{ w.footnote_label | escape }}">1</a></sup></p>
+        </div>
+        <p class="st-note"><span class="st-label" aria-hidden="true">{{ c.header.nav_how | escape }} · </span>{{ w.sample_note | escape }}</p>
+        <div class="st-body">
+          <div class="st-timeline" aria-hidden="true">
+            <span class="st-marker"></span>
+            <ol class="st-track">
+              {%- for s in w.stations %}
+              <li class="st-node"><span class="st-dot"></span><span class="st-when">{{ s.time | escape }} {{ s.ampm | escape }}</span><span class="st-what">{{ s.title | escape }}</span></li>
+              {%- endfor %}
+            </ol>
+          </div>
+          <ol class="st-content" role="list">
+            {%- for s in w.stations %}
+            <li class="station hs">
+              <div class="b-copy">
+                <p class="b-time">{% if s.ampm == "PM" %}<svg class="tod" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1z" fill="#534ab7"/><circle cx="18" cy="5" r="1" fill="#534ab7"/><circle cx="21" cy="9" r=".7" fill="#534ab7"/></svg>{% else %}<svg class="tod" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="#f0a04b"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3L7 7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7" stroke="#f0a04b" stroke-width="2" stroke-linecap="round"/></svg>{% endif %}{{ s.time | escape }} <small>{{ s.ampm | escape }}</small><span class="part">{{ s.part | escape }}</span></p>
+                <h3>{{ s.title | escape }}</h3>
+                <p>{{ s.text | escape }}</p>
+              </div>
+              {%- case forloop.index %}
+              {%- when 1 %}
+              <div class="art" aria-hidden="true">
+                <div class="b-card"><svg class="b-svg" viewBox="0 0 560 420" width="560" height="420" aria-hidden="true" focusable="false"><g transform="translate(40 26)">
+  <line x1="30" y1="372" x2="490" y2="372" stroke="#3c3489" stroke-opacity=".2" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="240" cy="373" rx="112" ry="6" fill="#3c3489" fill-opacity=".14"/>
+  <rect x="150" y="344" width="180" height="28" rx="12" fill="url(#g-puck)"/>
+  <rect x="150" y="344" width="180" height="28" rx="12" fill="url(#g-puck-shade)"/>
+  <rect x="158" y="346" width="164" height="4" rx="2" fill="#f7c788" fill-opacity=".6"/>
+  <rect x="150" y="359" width="180" height="1.5" fill="#3a1606" fill-opacity=".22"/>
+  <circle cx="308" cy="366" r="9" fill="url(#g-led)"/>
+  <circle cx="308" cy="366" r="2.6" fill="#ffffff"/>
+  <path d="M190 323V339M290 323V339" stroke="#534ab7" stroke-opacity=".55" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7"/>
+  <path d="M214 62V84M240 52V84M266 62V84" stroke="#534ab7" stroke-opacity=".42" stroke-width="3" stroke-linecap="round"/>
+  <path d="M338 198L470 153" stroke="#c68a63" stroke-width="50" stroke-linecap="round"/>
+  <path d="M468.9 152.4L640 94.5" stroke="#534ab7" stroke-width="62"/>
+  <path d="M451.8 158.2L469.4 152.2" stroke="#3c3489" stroke-width="64"/>
+  <rect x="181" y="140" width="118" height="176" rx="12" fill="url(#g-amber)"/>
+  <rect x="181" y="148" width="118" height="8" fill="#3c1c08" fill-opacity=".16"/>
+  <rect x="181" y="236" width="118" height="68" fill="url(#g-paper)"/>
+  <rect x="196" y="250" width="64" height="8" rx="4" fill="#afa9ec"/>
+  <rect x="196" y="266" width="86" height="8" rx="4" fill="#dcd8ee"/>
+  <rect x="196" y="282" width="50" height="8" rx="4" fill="#dcd8ee"/>
+  <rect x="172" y="102" width="136" height="42" rx="9" fill="url(#g-cap)"/>
+  <rect x="172" y="128" width="136" height="3" fill="#cfcae8"/>
+  <rect x="196" y="154" width="9" height="146" rx="4.5" fill="#ffffff" fill-opacity=".2"/>
+  <rect x="274" y="152" width="76" height="92" rx="28" fill="#c68a63"/>
+  <path d="M300 170c10 -4 22 -4 32 0" stroke="#dba47f" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <g fill="#c68a63" stroke="#a06a48" stroke-width="1.5">
+    <rect x="222" y="158" width="98" height="18" rx="9"/>
+    <rect x="212" y="178" width="108" height="18" rx="9"/>
+    <rect x="216" y="198" width="104" height="18" rx="9"/>
+    <rect x="230" y="218" width="90" height="15" rx="7.5"/>
+  </g></g></svg></div>
+              </div>
+              {%- when 2 %}
+              <div class="art" aria-hidden="true">
+                <div class="b-chip"><div class="chip"><i class="ico"></i><span class="chip-body"><span class="chip-meta">{{ a.setup_chip_meta | escape }}</span><span class="chip-text">{{ a.setup_chip_text | escape }}</span></span><span class="chip-mark">✓</span></div></div>
+                <div class="b-card">
+                  <svg class="b-svg setup-art" viewBox="0 0 560 420" width="560" height="420" aria-hidden="true">
+              <line x1="30" y1="390" x2="300" y2="390" stroke="#3c3489" stroke-opacity=".2" stroke-width="2" stroke-linecap="round"/>
+              <ellipse cx="160" cy="391" rx="100" ry="6" fill="#3c3489" fill-opacity=".14"/>
+              <rect x="74" y="360" width="172" height="30" rx="12" fill="url(#g-puck)"/>
+              <rect x="74" y="360" width="172" height="30" rx="12" fill="url(#g-puck-shade)"/>
+              <circle cx="226" cy="382" r="11" fill="url(#g-led)"/>
+              <rect x="94" y="180" width="132" height="178" rx="14" fill="url(#g-amber)"/>
+              <rect x="84" y="148" width="152" height="38" rx="9" fill="url(#g-cap)"/>
+              <rect x="102" y="236" width="116" height="74" rx="7" fill="url(#g-paper)"/>
+              <rect x="114" y="252" width="70" height="7" rx="3" fill="#afa9ec"/><rect x="114" y="268" width="90" height="6" rx="3" fill="#cecbf6"/><rect x="114" y="282" width="60" height="6" rx="3" fill="#cecbf6"/>
+              <path d="M262 362q16 -16 0 -32M276 372q30 -32 0 -62M290 382q44 -48 0 -94" fill="none" stroke="#534ab7" stroke-width="3" stroke-linecap="round" stroke-opacity=".7"/>
+            </svg>
+                  <div class="setup-phone"><div class="ph"><div class="ph-screen">
+                    <div class="ph-top"><i class="ico"></i><b>{{ a.setup_title | escape }}</b><span>{{ a.setup_step | escape }}</span></div>
+                    <div class="ph-row is-good"><span class="ph-mark">✓</span><span><b>{{ a.setup_found | escape }}</b>{{ a.setup_found_detail | escape }}</span></div>
+                    {%- for f in a.setup_fields %}
+                    <div class="ph-field"><b>{{ f.value | escape }}</b>{{ f.label | escape }}</div>
+                    {%- endfor %}
+                    <div class="ph-btn">{{ a.setup_button | escape }}</div>
+                  </div></div></div>
+                </div>
+              </div>
+              {%- when 3 %}
+              <div class="art" aria-hidden="true">
+                <div class="b-card"><svg class="b-svg" viewBox="0 0 560 420" width="560" height="420" aria-hidden="true" focusable="false"><g transform="translate(36 20)">
+  <line x1="30" y1="372" x2="490" y2="372" stroke="#3c3489" stroke-opacity=".2" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="190" cy="373" rx="112" ry="6" fill="#3c3489" fill-opacity=".14"/>
+  <rect x="22" y="340" width="70" height="32" rx="8" fill="url(#g-cap)" stroke="#cfcae8" stroke-width="1"/>
+  <rect x="22" y="349" width="70" height="3" fill="#cfcae8"/>
+  <rect x="100" y="344" width="180" height="28" rx="12" fill="url(#g-puck)"/>
+  <rect x="100" y="344" width="180" height="28" rx="12" fill="url(#g-puck-shade)"/>
+  <rect x="108" y="346" width="164" height="4" rx="2" fill="#f7c788" fill-opacity=".6"/>
+  <rect x="100" y="359" width="180" height="1.5" fill="#3a1606" fill-opacity=".22"/>
+  <circle cx="258" cy="366" r="9" fill="url(#g-led)"/>
+  <circle cx="258" cy="366" r="2.6" fill="#ffffff"/>
+  <path d="M292 348a13 13 0 0 1 0 22M301 341a21 21 0 0 1 0 36" fill="none" stroke="#534ab7" stroke-opacity=".75" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="131" y="168" width="118" height="176" rx="12" fill="url(#g-amber)"/>
+  <rect x="131" y="176" width="118" height="8" fill="#3c1c08" fill-opacity=".16"/>
+  <rect x="131" y="264" width="118" height="68" fill="url(#g-paper)"/>
+  <rect x="146" y="278" width="64" height="8" rx="4" fill="#afa9ec"/>
+  <rect x="146" y="294" width="86" height="8" rx="4" fill="#dcd8ee"/>
+  <rect x="146" y="310" width="50" height="8" rx="4" fill="#dcd8ee"/>
+  <rect x="139" y="152" width="102" height="20" rx="4" fill="#d27330"/>
+  <rect x="139" y="159" width="102" height="2" fill="#7a3510" fill-opacity=".35"/>
+  <rect x="139" y="165" width="102" height="2" fill="#7a3510" fill-opacity=".35"/>
+  <ellipse cx="190.0" cy="153" rx="51.0" ry="5" fill="#5e280a"/>
+  <rect x="146" y="182" width="9" height="146" rx="4.5" fill="#ffffff" fill-opacity=".2"/>
+  <path d="M196 146C198 108 236 76 282 76" fill="none" stroke="#534ab7" stroke-opacity=".75" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 10"/>
+  <path d="M330 90C348 96 362 104 372 114" fill="none" stroke="#534ab7" stroke-opacity=".35" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 10"/>
+  <g transform="translate(306 82) rotate(16)">
+    <path d="M0 -8H-10A8 8 0 0 0 -10 8H0Z" fill="#8f87e0"/>
+    <path d="M0 -8H10A8 8 0 0 1 10 8H0Z" fill="#ffffff"/>
+    <rect x="-18" y="-8" width="36" height="16" rx="8" fill="none" stroke="#3c3489" stroke-opacity=".3" stroke-width="1.2"/>
+  </g>
+  <path d="M466 112L560 104V170L466 164Z" fill="#534ab7"/>
+  <rect x="459" y="111" width="13" height="55" rx="3" fill="#3c3489"/>
+  <path d="M462 116V162C446 168 420 168 404 162C396 159 390 151 390 141C390 128 398 119 410 118Z" fill="#c68a63"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M412 153C394 156 376 154 364 146" stroke="#a06a48" stroke-width="17"/>
+    <path d="M412 153C394 156 376 154 364 146" stroke="#c68a63" stroke-width="14"/>
+    <path d="M412 141C392 143 370 140 356 131" stroke="#a06a48" stroke-width="17"/>
+    <path d="M412 141C392 143 370 140 356 131" stroke="#c68a63" stroke-width="14"/>
+    <path d="M414 129C394 130 374 127 362 117" stroke="#a06a48" stroke-width="17"/>
+    <path d="M414 129C394 130 374 127 362 117" stroke="#c68a63" stroke-width="14"/>
+    <path d="M448 126C442 114 434 106 424 101" stroke="#a06a48" stroke-width="17"/>
+    <path d="M448 126C442 114 434 106 424 101" stroke="#c68a63" stroke-width="14"/>
+  </g>
+  <path d="M424 150C434 154 446 154 456 150" fill="none" stroke="#a06a48" stroke-width="1.4" stroke-linecap="round"/></g></svg>
+                  <div class="readout b2-readout">
+                    <p class="ro-label">{{ a.readout_label | escape }}</p>
+                    <svg class="trace" viewBox="0 0 184 58" width="184" height="58" aria-hidden="true">
+  <path d="M100 14H184" stroke="#8a84c9" stroke-opacity=".7" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <polyline points="0,14 56,14 62,44 94,44 100,23 184,23" fill="none" stroke="#c9621f" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M170 15V22" stroke="#c9621f" stroke-width="1.6"/>
+  <text x="78" y="56" font-size="9.5" fill="#6a6699" text-anchor="middle" font-family="system-ui, Segoe UI, sans-serif">{{ a.readout_event | escape }}</text>
+</svg>
+                    <p class="ro-value"><b>{{ a.readout_value | escape }}</b></p>
+                  </div>
+                </div>
+                <div class="corner-phone"><div class="ph"><div class="ph-screen has-banner">
+                  <div class="ph-banner"><span class="ph-banner-from"><i class="ico"></i>{{ a.morning_from | escape }}</span><span class="ph-banner-text">{{ a.morning_text | escape }}</span><span>{{ a.morning_detail | escape }}</span></div>
+                  <p class="ph-h">{{ a.today | escape }}</p>
+                  <div class="ph-row is-plain"><span class="ph-mark">✓</span><span><b>{{ a.ready | escape }}</b>{{ a.ready_time | escape }}</span></div>
+                  <div class="ph-row is-good"><span class="ph-mark">✓</span><span><b>{{ a.left | escape }}</b>{{ a.left_time | escape }}</span></div>
+                </div></div></div>
+              </div>
+              {%- when 4 %}
+              <div class="art" aria-hidden="true">
+                <div class="b-card eve"><svg class="b3-mini" viewBox="120 110 260 290" width="190" height="212" aria-hidden="true" focusable="false"><g transform="translate(0 0)">
+  <line x1="120" y1="372" x2="360" y2="372" stroke="#3c3489" stroke-opacity=".2" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="240" cy="373" rx="112" ry="6" fill="#3c3489" fill-opacity=".14"/>
+  <rect x="150" y="344" width="180" height="28" rx="12" fill="url(#g-puck)"/>
+  <rect x="150" y="344" width="180" height="28" rx="12" fill="url(#g-puck-shade)"/>
+  <rect x="158" y="346" width="164" height="4" rx="2" fill="#f7c788" fill-opacity=".6"/>
+  <rect x="150" y="359" width="180" height="1.5" fill="#3a1606" fill-opacity=".22"/>
+  <circle cx="308" cy="366" r="9" fill="url(#g-led)"/>
+  <circle cx="308" cy="366" r="2.6" fill="#ffffff"/>
+  <path d="M342 348a13 13 0 0 1 0 22M351 341a21 21 0 0 1 0 36" fill="none" stroke="#534ab7" stroke-opacity=".75" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="181" y="168" width="118" height="176" rx="12" fill="url(#g-amber)"/>
+  <rect x="181" y="176" width="118" height="8" fill="#3c1c08" fill-opacity=".16"/>
+  <rect x="181" y="264" width="118" height="68" fill="url(#g-paper)"/>
+  <rect x="196" y="278" width="64" height="8" rx="4" fill="#afa9ec"/>
+  <rect x="196" y="294" width="86" height="8" rx="4" fill="#dcd8ee"/>
+  <rect x="196" y="310" width="50" height="8" rx="4" fill="#dcd8ee"/>
+  <rect x="172" y="130" width="136" height="42" rx="9" fill="url(#g-cap)"/>
+  <rect x="172" y="156" width="136" height="3" fill="#cfcae8"/>
+  <rect x="196" y="182" width="9" height="146" rx="4.5" fill="#ffffff" fill-opacity=".2"/></g></svg><svg class="b3-link" width="560" height="420" viewBox="0 0 560 420" aria-hidden="true"><path d="M196 331C232 331 238 252 272 252" fill="none" stroke="#534ab7" stroke-opacity=".7" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 8"/></svg><div class="b3-hold"><svg class="hand-back" width="300" height="440" viewBox="0 0 300 440" aria-hidden="true">
+  <g fill="#c68a63" stroke="#a06a48" stroke-width="1.2">
+    <rect x="240" y="262" width="42" height="22" rx="11"/>
+    <rect x="240" y="288" width="44" height="22" rx="11"/>
+    <rect x="240" y="314" width="40" height="21" rx="10.5"/>
+    <rect x="240" y="339" width="34" height="19" rx="9.5"/>
+  </g>
+</svg><div class="ph">
+                  <div class="ph-screen">
+                    <div class="ph-top"><i class="ico"></i><b>{{ a.app | escape }}</b><span>{{ a.bottle | escape }}</span></div>
+                    <p class="ph-h">{{ a.evening_today | escape }}</p>
+                    <div class="ph-row is-plain"><span class="ph-mark">✓</span><span><b>{{ a.ready | escape }}</b>{{ a.ready_time | escape }}</span></div>
+                    <div class="ph-row is-good"><span class="ph-mark">✓</span><span><b>{{ a.left | escape }}</b>{{ a.left_time | escape }}</span></div>
+                    <div class="ph-row is-check"><span class="ph-mark">!</span><span><b>{{ a.check | escape }}</b>{{ a.check_detail | escape }}</span></div>
+                    <p class="ph-h">{{ a.week | escape }}</p>
+                    <div class="wk"><span></span>{% for d in a.days %}<span{% if forloop.first %} class="wk-today"{% endif %}>{{ d | escape }}</span>{% endfor %}<span>{{ a.am | escape }}</span>{% for d in a.days %}<span class="wk-dot{% if forloop.first %} on{% else %} fut{% endif %}"></span>{% endfor %}<span>{{ a.pm | escape }}</span>{% for d in a.days %}<span class="wk-dot{% if forloop.first %} chk{% else %} fut{% endif %}"></span>{% endfor %}</div>
+                  </div>
+                </div><svg class="hand-front" width="300" height="440" viewBox="0 0 300 440" aria-hidden="true">
+  <path d="M-60 460C-56 404 -22 372 14 368C34 366 44 384 42 410L40 460Z" fill="#c68a63"/>
+  <path d="M12 412C18 386 28 360 42 340" stroke="#a06a48" stroke-width="29" stroke-linecap="round" fill="none"/>
+  <path d="M12 412C18 386 28 360 42 340" stroke="#c68a63" stroke-width="26" stroke-linecap="round" fill="none"/>
+  <ellipse cx="44" cy="342" rx="6.5" ry="9" transform="rotate(32 44 342)" fill="#dba47f"/>
+</svg></div></div>
+              </div>
+              {%- endcase %}
             </li>
             {%- endfor %}
           </ol>
-          <ul class="packaging" role="list" aria-label="{{ c.how.packaging_label | escape }}">
-            {%- for item in c.how.packaging %}
-            <li><span class="tag {% if forloop.first %}tag-now{% else %}tag-next{% endif %}">{{ item.tag | escape }}</span> <span class="tag-text">{{ item.text | escape }}</span></li>
-            {%- endfor %}
-          </ul>
         </div>
-        {%- assign s = c.how.specs %}
-        {%- if s.show %}
-        <div class="specs">
-          <div class="specs-head">
-            <h3 class="eyebrow">{{ s.heading | escape }}</h3>
-            <p class="specs-scope">{{ s.scope | escape }}</p>
-          </div>
-          <dl class="spec-grid">
-            {%- for item in s.figures %}
-            <div class="spec">
-              <dt>{{ item.label | escape }}</dt>
-              <dd class="spec-value">{{ item.value | escape }}</dd>
-              <dd class="spec-text">{{ item.text | escape }}</dd>
-            </div>
-            {%- endfor %}
-          </dl>
+      </div>
+    </div>
+  </section>
+
+  {%- assign d = c.design %}
+  <section class="design" id="design" aria-labelledby="design-h">
+    {%- if d.show %}
+    <div class="morph">
+      <div class="morph-stage wrap">
+        <div class="section-head">
+          <p class="eyebrow">{{ d.eyebrow | escape }}</p>
+          <h2 id="design-h">{{ d.heading | escape }}</h2>
         </div>
-        {%- endif %}
-        {%- assign d = c.how.app_demo %}
-        <figure class="app-figure">
-          <h3 class="eyebrow">{{ d.heading | escape }}</h3>
-          <input class="demo-check demo-pause" type="checkbox" id="demo-pause" aria-label="{{ d.pause | escape }}">
-          <input class="demo-check demo-play" type="checkbox" id="demo-play" aria-label="{{ d.play | escape }}">
-          <div class="phone" role="img" aria-label="{{ d.alt | escape }}">
-            <div class="phone-screen">
-              <div class="app-banner">
-                <p class="app-banner-from"><img src="icon-192.png" alt="" width="18" height="18">{{ d.check.notice_from | escape }}</p>
-                <p class="app-banner-text">{{ d.check.notice | escape }}</p>
-              </div>
-              <div class="app-top">
-                <img src="icon-192.png" alt="" width="28" height="28">
-                <span class="app-name">{{ d.app | escape }}</span>
-                <span class="app-bottle">{{ d.bottle | escape }}</span>
-              </div>
-              <div class="scenes">
-                <div class="scene scene-1">
-                  <div class="app-event">
-                    <p class="app-kicker">{{ d.left.kicker | escape }}</p>
-                    <p class="app-title">{{ d.left.title | escape }}</p>
-                    <p class="app-time">{{ d.left.detail | escape }}</p>
-                  </div>
-                  <div class="app-row">
-                    <span class="app-row-label">{{ d.left.next_label | escape }}</span>
-                    <span class="app-row-value">{{ d.left.next_value | escape }}</span>
-                  </div>
-                  <div class="app-status">
-                    <span class="app-status-dot"></span>
-                    <p><span class="app-status-title">{{ d.status | escape }}</span> {{ d.status_detail | escape }}</p>
-                  </div>
-                </div>
-                <div class="scene scene-2">
-                  <div class="app-event app-event-check">
-                    <p class="app-kicker">{{ d.check.kicker | escape }}</p>
-                    <p class="app-title">{{ d.check.title | escape }}</p>
-                    <p class="app-time">{{ d.check.detail | escape }}</p>
-                  </div>
-                  <div class="app-row">
-                    <span class="app-row-label">{{ d.check.last_label | escape }}</span>
-                    <span class="app-row-value">{{ d.check.last_value | escape }}</span>
-                  </div>
-                  <div class="app-status">
-                    <span class="app-status-dot"></span>
-                    <p><span class="app-status-title">{{ d.status | escape }}</span> {{ d.status_detail | escape }}</p>
-                  </div>
-                </div>
-                <div class="scene scene-3">
-                  <p class="app-heading">{{ d.history.heading | escape }}</p>
-                  <div class="week">
-                    <div class="week-row week-head"><span></span><span>{{ d.history.morning | escape }}</span><span>{{ d.history.evening | escape }}</span></div>
-                    {%- for row in d.history.rows %}
-                    <div class="week-row"><span class="week-day">{{ row.day | escape }}</span><span class="dot{% if row.morning %} is-on{% endif %}"></span><span class="dot{% if row.evening %} is-on{% endif %}"></span></div>
-                    {%- endfor %}
-                  </div>
-                  <p class="week-legend"><span class="dot is-on"></span>{{ d.history.left | escape }}</p>
-                  <p class="week-legend"><span class="dot"></span>{{ d.history.none | escape }}</p>
-                </div>
-                <div class="scene scene-4">
-                  <p class="app-heading">{{ d.sharing.heading | escape }}</p>
-                  <div class="app-plain app-plain-strong">{{ d.sharing.approved | escape }}</div>
-                  <div class="app-plain">{{ d.sharing.promise | escape }}</div>
-                </div>
-              </div>
-              <div class="app-tabs">
-                <span class="tab tab-home is-active">{{ d.tabs.home | escape }}</span>
-                <span class="tab tab-history">{{ d.tabs.history | escape }}</span>
-                <span class="tab tab-bottle">{{ d.tabs.bottle | escape }}</span>
-              </div>
-            </div>
+        <div class="m-view">
+          {%- for st in d.stages %}
+          {%- assign rep = false %}{% if st contains "repeat" %}{% if st.repeat %}{% assign rep = true %}{% endif %}{% endif %}
+          <figure class="m-stage{% if rep %} m-repeat{% endif %}">
+            <img class="m-img" src="{{ st.src | escape }}" alt="{% unless rep %}{{ st.alt | escape }}{% endunless %}" width="600" height="800" loading="lazy">
+            <figcaption class="m-cap">
+              <span class="m-chip">{{ st.chip | escape }}</span>
+              <ul class="m-labs" role="list">
+                {%- for l in st.labels %}
+                <li class="lab lab-{{ l.place | escape }}"><span class="card"><b>{{ l.title | escape }}</b> {{ l.text | escape }}</span><span class="tick" aria-hidden="true"></span></li>
+                {%- endfor %}
+              </ul>
+            </figcaption>
+          </figure>
+          {%- endfor %}
+        </div>
+        <div class="m-steps" aria-hidden="true">
+          <span class="m-track"><i></i></span>
+          <ol>
+            {%- for st in d.stages %}
+            <li><b>{{ st.step | escape }}</b>{% if st contains "step_sub" %}<span>{{ st.step_sub | escape }}</span>{% endif %}</li>
+            {%- endfor %}
+          </ol>
+        </div>
+      </div>
+    </div>
+    {%- else %}
+    <h2 id="design-h" class="visually-hidden">{{ d.eyebrow | escape }}</h2>
+    {%- endif %}
+  </section>
+
+  {%- assign o = c.who %}
+  <section class="who" id="who" aria-labelledby="who-h">
+    <div class="who-story">
+      <div class="who-stage wrap">
+        <div class="section-head">
+          <p class="eyebrow">{{ o.eyebrow | escape }}</p>
+          <h2 id="who-h">{{ o.heading }}</h2>
+          <p class="lead">{{ o.lead | escape }}</p>
+        </div>
+        <ol class="who-steps" role="list">
+          {%- for s in o.steps %}
+          <li class="wt">
+            <p class="wt-kicker">{{ s.kicker | escape }}</p>
+            <h3>{{ s.title | escape }}</h3>
+            {%- if s.text != "" %}
+            <p>{{ s.text | escape }}{% if s contains "footnote" %}<sup class="fn-ref"><a href="#fn{{ s.footnote }}" id="fnref{{ s.footnote }}" aria-label="{{ s.footnote_label | escape }}">{{ s.footnote }}</a></sup>{% endif %}</p>
+            {%- endif %}
+            {%- if s contains "quote" %}
+            <figure class="wt-quote">
+              <blockquote><p>{{ s.quote | escape }}</p></blockquote>
+              <figcaption>{{ s.quote_who | escape }}</figcaption>
+            </figure>
+            {%- endif %}
+          </li>
+          {%- endfor %}
+        </ol>
+        {%- assign m = o.map %}
+        <div class="map-wrap" aria-hidden="true">
+          <div class="map">
+            <span class="ring"></span>
+            <span class="payer p1">{{ m.payers[0] | escape }}</span>
+            <span class="payer p2">{{ m.payers[1] | escape }}</span>
+            {%- comment %} The links between the circles carry ViaDose's colours and moving dots: the network runs on ViaDose. The core link (caregivers to the person) has its own svg, so it can show as soon as the caregivers' circle does. {% endcomment %}
+            <svg class="links links-core" viewBox="0 0 820 580" width="820" height="580" focusable="false">
+              <line class="lk-glow" x1="254" y1="290" x2="541" y2="290"/><line class="lk" x1="254" y1="290" x2="541" y2="290"/><line class="lk-pulse" x1="254" y1="290" x2="541" y2="290"/>
+            </svg>
+            <svg class="links links-net" viewBox="0 0 820 580" width="820" height="580" focusable="false">
+              <line class="lk-glow" x1="541" y1="290" x2="730" y2="116"/><line class="lk-glow" x1="541" y1="290" x2="730" y2="464"/><line class="lk-glow" x1="541" y1="290" x2="590" y2="58"/>
+              <line class="lk-glow" x1="254" y1="290" x2="66" y2="93"/><line class="lk-glow" x1="254" y1="290" x2="66" y2="487"/>
+              <line class="lk" x1="541" y1="290" x2="730" y2="116"/><line class="lk" x1="541" y1="290" x2="730" y2="464"/><line class="lk" x1="541" y1="290" x2="590" y2="58"/>
+              <line class="lk c" x1="254" y1="290" x2="66" y2="93"/><line class="lk c" x1="254" y1="290" x2="66" y2="487"/>
+              <line class="lk-pulse" x1="541" y1="290" x2="730" y2="116"/><line class="lk-pulse" x1="541" y1="290" x2="730" y2="464"/><line class="lk-pulse" x1="541" y1="290" x2="590" y2="58"/>
+              <line class="lk-pulse" x1="254" y1="290" x2="66" y2="93"/><line class="lk-pulse" x1="254" y1="290" x2="66" y2="487"/>
+            </svg>
+            <span class="vd-node"><img src="icon-192.png" alt="" width="40" height="40"></span>
+            <div class="b-care"><span class="b-care-disc"></span><span class="b-care-label">{{ m.caregivers | escape }}</span></div>
+            {%- for t in m.care %}
+            <span class="care-sub cs{{ forloop.index }}">{{ t | escape }}</span>
+            {%- endfor %}
+            <div class="b-person"><span>{{ m.person | escape }}</span></div>
+            {%- for t in m.network %}
+            <span class="sat s{{ forloop.index }}">{{ t | escape }}</span>
+            {%- endfor %}
+            {%- for t in m.centers %}
+            <span class="sat c s{{ forloop.index | plus: 3 }}">{{ t | escape }}</span>
+            {%- endfor %}
           </div>
-          <label class="demo-toggle demo-toggle-pause" for="demo-pause" aria-hidden="true">{{ d.pause | escape }}</label>
-          <label class="demo-toggle demo-toggle-play" for="demo-play" aria-hidden="true">{{ d.play | escape }}</label>
-          <figcaption>{{ d.caption | escape }}</figcaption>
-        </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {%- assign pl = c.pilot %}
+  {%- assign ex = c.pilot.excerpt %}
+  <section class="pilot" id="pilot" aria-labelledby="pilot-h">
+    <div class="wrap section-head">
+      <p class="eyebrow">{{ pl.eyebrow | escape }}</p>
+      <h2 id="pilot-h">{{ pl.heading }}</h2>
+      <p class="lead">{{ pl.lead | escape }}</p>
+    </div>
+    <div class="wrap pilot-body">
+      <div class="ev-col">
+        <ol class="ev-cards" role="list">
+          {%- for k in pl.cards %}
+          <li class="ev-card ev-{{ k.look | escape }}">
+            {%- if k contains "image" %}{% if k.image != "" %}
+            <img class="ev-img" src="{{ k.image | escape }}" alt="" width="600" height="300" loading="lazy">
+            {%- endif %}{% endif %}
+            <h3 class="ev-k">{{ k.kicker | escape }}</h3>
+            {%- if k contains "big" %}
+            <p class="ev-big{% if k contains 'big_small' %}{% if k.big_small %} ev-big-s{% endif %}{% endif %}">{{ k.big | escape }}</p>
+            {%- endif %}
+            {%- if k contains "lead" %}
+            <p class="ev-t ev-t-l">{{ k.lead | escape }}</p>
+            {%- endif %}
+            {%- if k contains "text" %}
+            <p class="ev-t">{{ k.text | escape }}{% if k contains "footnote" %}<sup class="fn-ref"><a href="#fn{{ k.footnote }}" id="fnref{{ k.footnote }}" aria-label="{{ k.footnote_label | escape }}">{{ k.footnote }}</a></sup>{% endif %}</p>
+            {%- endif %}
+            {%- if k contains "quote" %}
+            <blockquote class="ev-bq"><p>{{ k.quote | escape }}</p></blockquote>
+            {%- endif %}
+            {%- if k contains "list" %}
+            <ul class="ev-list" role="list">
+              {%- for item in k.list %}
+              <li>{{ item | escape }}</li>
+              {%- endfor %}
+            </ul>
+            {%- endif %}
+            {%- if k contains "mini_label" %}
+            <p class="ev-mini-label">{{ k.mini_label | escape }}</p>
+            {%- endif %}
+            {%- if k contains "mini" %}
+            <ul class="ev-mini" role="list">
+              {%- for item in k.mini %}
+              <li><b>{{ item.value | escape }}</b> <span>{{ item.text | escape }}</span></li>
+              {%- endfor %}
+            </ul>
+            {%- endif %}
+            {%- if k contains "note" %}
+            <p class="ev-note">{{ k.note | escape }}</p>
+            {%- endif %}
+            <p class="ev-ref">{{ k.ref | escape }}</p>
+          </li>
+          {%- endfor %}
+        </ol>
+      </div>
+      <div class="ev-doc">
+        <h3 class="doc-label">{{ ex.label | escape }}</h3>
+        {%- for page in (1..ex.pages) %}
+        <div class="page">
+          <p class="run"><span>{{ ex.running_head | escape }}</span><span>{{ ex.running_note | escape }}</span></p>
+          {%- if forloop.first %}
+          <p class="p-title">{{ ex.title | escape }}</p>
+          <p class="p-subtitle">{{ ex.subtitle | escape }}</p>
+          <p class="p-authors">{{ ex.credit | escape }}</p>
+          <p class="p-affil">{{ ex.affiliation | escape }}</p>
+          {%- endif %}
+          {%- for p in ex.passages %}
+          {%- if p.page == page %}
+          <div class="pb pb{{ forloop.index }}">
+            {%- for b in p.blocks %}
+            {%- capture cite %}{% if b contains "cite" %}<sup class="p-cite">{{ b.cite }}</sup>{% endif %}{% endcapture %}
+            {%- case b.type %}
+            {%- when "abstract" %}
+            <p class="p-abstract"><b>{{ b.term | escape }}</b> {{ b.text | escape }}{{ cite }}</p>
+            {%- when "keywords" %}
+            <p class="p-kw"><i>{{ b.term | escape }}</i> {{ b.text | escape }}</p>
+            {%- when "heading" %}
+            <h4 class="p-h">{{ b.text | escape }}</h4>
+            {%- when "item" %}
+            <p class="p-item"><i>{{ b.term | escape }}</i> {{ b.text | escape }}{{ cite }}</p>
+            {%- when "caption" %}
+            <p class="p-cap"><b>{{ b.term | escape }}</b> {{ b.text | escape }}{{ cite }}</p>
+            {%- when "table" %}
+            <table class="p-table">
+              <thead><tr>{% for th in b.head %}<th scope="col">{{ th | escape }}</th>{% endfor %}</tr></thead>
+              <tbody>
+                {%- for row in b.rows %}
+                <tr>{% for td in row %}<td>{{ td | escape }}</td>{% endfor %}</tr>
+                {%- endfor %}
+              </tbody>
+            </table>
+            {%- when "quote" %}
+            <blockquote class="p-quote"><p>“{{ b.text | escape }}” <span class="p-who">{{ b.who | escape }}</span></p></blockquote>
+            {%- when "refs" %}
+            <h4 class="p-h p-refh">{{ b.heading | escape }}</h4>
+            <ol class="p-refs">
+              {%- for r in b.items %}
+              <li>{{ r | escape }}</li>
+              {%- endfor %}
+            </ol>
+            {%- else %}
+            <p>{{ b.text | escape }}{{ cite }}</p>
+            {%- endcase %}
+            {%- endfor %}
+          </div>
+          {%- endif %}
+          {%- endfor %}
+          <p class="p-num" aria-hidden="true">{{ page }}</p>
+        </div>
+        {%- endfor %}
       </div>
     </div>
   </section>
@@ -237,58 +575,165 @@
     </div>
   </section>
 
-  <section class="section" id="about" aria-labelledby="about-h">
-    <div class="wrap about-grid">
-      <div class="about-main">
-        <h2 id="about-h">{{ c.about.heading | escape }}</h2>
-        <p class="lead about-intro">{{ c.about.intro | escape }}</p>
-        {%- if c.about.extra_line.show %}
-        <p class="about-extra">{{ c.about.extra_line.text | escape }}</p>
-        {%- endif %}
-        <div class="now-next">
-          <div>
-            <h3>{{ c.about.today_label | escape }}</h3>
-            <ul class="dots" role="list">
-              {%- for line in c.about.today %}
-              <li>{{ line | escape }}</li>
+  {%- assign ab = c.about %}
+  <section class="about" id="about" aria-labelledby="about-h">
+    <div class="stations about-stations">
+      <div class="st-stage wrap">
+        <div class="section-head">
+          <p class="eyebrow">{{ ab.eyebrow | escape }}</p>
+          <h2 id="about-h">{{ ab.heading }}</h2>
+          <p class="lead">{{ ab.intro | escape }}</p>
+        </div>
+        <div class="st-body">
+          <div class="st-timeline" aria-hidden="true">
+            <span class="st-marker"></span>
+            <ol class="st-track">
+              {%- for ms in ab.milestones %}
+              <li class="st-node"><span class="st-dot"></span><span class="st-when">{{ ms.when | escape }}</span><span class="st-what">{{ ms.title | escape }}</span></li>
               {%- endfor %}
-            </ul>
+            </ol>
           </div>
-          <div>
-            <h3>{{ c.about.next_label | escape }}</h3>
-            <ul class="dots dots-open" role="list">
-              {%- for line in c.about.next %}
-              <li>{{ line | escape }}</li>
+          <div class="st-content">
+            <ol class="stack" aria-hidden="true">
+              {%- for ms in ab.milestones %}
+              <li class="stk"><span><b>{{ ms.when | escape }}</b><span>{{ ms.title | escape }}</span></span></li>
               {%- endfor %}
-            </ul>
+            </ol>
+            <ol class="st-now" role="list">
+              {%- for ms in ab.milestones %}
+              {%- assign vis = false %}
+              {%- if ms contains "badge" %}{% if ms.badge.show %}{% assign vis = true %}{% endif %}{% endif %}
+              {%- if ms contains "walk" %}{% if ms.walk.show %}{% assign vis = true %}{% endif %}{% endif %}
+              {%- if ms contains "pictures" %}{% for pic in ms.pictures %}{% if pic.show %}{% assign vis = true %}{% endif %}{% endfor %}{% endif %}
+              <li class="station ms{% unless vis %} ms-plain{% endunless %}">
+                <p class="ms-when">{{ ms.when | escape }}</p>
+                <div class="ms-copy">
+                  <h3>{{ ms.title | escape }}</h3>
+                  {%- if ms.text != "" %}
+                  <p>{{ ms.text | escape }}</p>
+                  {%- endif %}
+                  {%- if ms contains "more" %}
+                  <p>{{ ms.more | escape }}</p>
+                  {%- endif %}
+                </div>
+                {%- if vis %}
+                <div class="ms-pics">
+                  {%- if ms contains "badge" %}{% if ms.badge.show %}
+                  <div class="ms-badge"><b>{{ ms.badge.title | escape }}</b><span>{{ ms.badge.text | escape }}</span></div>
+                  {%- endif %}{% endif %}
+                  {%- if ms contains "pictures" %}
+                  {%- for pic in ms.pictures %}
+                  {%- if pic.show %}
+                  <figure class="ms-fig">
+                    <img class="pos-{{ pic.position | escape }}" src="{{ pic.src | escape }}" alt="{{ pic.alt | escape }}" width="{{ pic.width }}" height="{{ pic.height }}" loading="lazy">
+                    {%- if pic contains "logo" %}{% if pic.logo != "" %}
+                    <span class="logo-chip"><img src="{{ pic.logo | escape }}" alt="{{ pic.logo_alt | escape }}" width="{{ pic.logo_width }}" height="{{ pic.logo_height }}" loading="lazy"></span>
+                    {%- endif %}{% endif %}
+                    <figcaption>{{ pic.caption | escape }}</figcaption>
+                  </figure>
+                  {%- endif %}
+                  {%- endfor %}
+                  {%- endif %}
+                  {%- if ms contains "walk" %}{% if ms.walk.show %}
+                  <figure class="ms-fig ms-walk">
+                    <picture>
+                      <source media="(prefers-reduced-motion: no-preference)" srcset="{{ ms.walk.moving | escape }}" type="image/webp">
+                      <img src="{{ ms.walk.still | escape }}" alt="{{ ms.walk.alt | escape }}" width="{{ ms.walk.width }}" height="{{ ms.walk.height }}" loading="lazy">
+                    </picture>
+                    <span class="logo-chip"><img src="{{ ms.walk.logo | escape }}" alt="{{ ms.walk.logo_alt | escape }}" width="470" height="120" loading="lazy"></span>
+                  </figure>
+                  {%- endif %}{% endif %}
+                </div>
+                {%- endif %}
+              </li>
+              {%- endfor %}
+            </ol>
           </div>
         </div>
-        <ol class="timeline" role="list" aria-label="{{ c.about.timeline_label | escape }}">
-          {%- for row in c.about.timeline %}
-          <li><span class="year">{{ row.year | escape }}</span> <span class="what">{{ row.text | escape }}</span></li>
+      </div>
+    </div>
+  </section>
+
+  {%- assign t = c.team %}
+  <section class="team" id="team" aria-labelledby="team-h">
+    <div class="roster">
+      <div class="roster-stage wrap">
+        <div class="section-head">
+          <p class="eyebrow">{{ t.eyebrow | escape }}</p>
+          <h2 id="team-h">{{ t.heading }}</h2>
+        </div>
+        <ol class="stack" aria-hidden="true">
+          {%- for p in t.members %}
+          <li class="stk stk-team"><img src="{{ p.photo | escape }}" alt="" width="480" height="480" loading="lazy"><span><b>{{ p.name | escape }}</b><span>{{ p.title | escape }}</span></span></li>
+          {%- endfor %}
+          {%- for p in t.advisors %}
+          <li class="stk">{% if p.photo != "" %}<img src="{{ p.photo | escape }}" alt="" width="192" height="192" loading="lazy">{% else %}<span class="stk-ico">{{ p.initials | escape }}</span>{% endif %}<span><b>{{ p.name | escape }}</b><span>{{ p.role | escape }}</span></span></li>
+          {%- endfor %}
+        </ol>
+        <ol class="people" role="list">
+          {%- for p in t.members %}
+          <li class="person person-team">
+            <img class="p-photo" src="{{ p.photo | escape }}" alt="{{ p.photo_alt | escape }}" width="480" height="480" loading="lazy">
+            <div class="p-text">
+              <p class="p-tag">{{ t.team_tag | escape }}</p>
+              <h3>{{ p.name | escape }}</h3>
+              <p class="p-role">{{ p.title | escape }}</p>
+              {%- for para in p.bio %}
+              <p class="p-bio">{{ para | escape }}</p>
+              {%- endfor %}
+            </div>
+          </li>
+          {%- endfor %}
+          {%- for p in t.advisors %}
+          <li class="person person-advisor">
+            {%- if p.photo != "" %}
+            <img class="p-photo" src="{{ p.photo | escape }}" alt="" width="192" height="192" loading="lazy">
+            {%- else %}
+            <span class="p-photo p-ini" aria-hidden="true">{{ p.initials | escape }}</span>
+            {%- endif %}
+            <div class="p-text">
+              <p class="p-tag">{{ t.advisor_tag | escape }}</p>
+              <h3>{{ p.name | escape }}</h3>
+              <p class="p-role">{{ p.role | escape }}</p>
+              <p class="p-bio">{{ p.text | escape }}</p>
+            </div>
+          </li>
           {%- endfor %}
         </ol>
       </div>
-      <div class="about-side">
-        <div class="founder">
-          <div class="founder-top">
-            <img src="{{ c.about.founder.photo | escape }}" alt="{{ c.about.founder.photo_alt | escape }}" width="112" height="112">
-            <div>
-              <h3 class="founder-name">{{ c.about.founder.name | escape }}</h3>
-              <p class="founder-role">{{ c.about.founder.title | escape }}</p>
-            </div>
-          </div>
-          <p class="founder-bio">{{ c.about.founder.bio | escape }}</p>
-          {%- if c.about.team_line.show %}
-          <p class="founder-team">{{ c.about.team_line.text | escape }}</p>
-          {%- endif %}
-        </div>
-        <div class="note">
-          <h3 class="note-label">{{ c.about.status_note.label | escape }}</h3>
-          <p class="note-lead">{{ c.about.status_note.lead | escape }}</p>
-          {%- comment %} The device notice is required wording. If its line is ever missing from the content file, the fixed text below is shown instead. {% endcomment %}
-          <p class="note-text">{{ c.about.status_note.fcc | default: "This device has not been authorized as required by the rules of the Federal Communications Commission. This device is not, and may not be, offered for sale or lease, or sold or leased, until authorization is obtained." | escape }}</p>
-        </div>
+    </div>
+  </section>
+
+  {%- assign sp = c.supporters %}
+  <section class="supporters" aria-labelledby="supporters-h">
+    <div class="wrap">
+      <h2 class="eyebrow" id="supporters-h">{{ sp.label | escape }}</h2>
+    </div>
+    <div class="marquee-wrap">
+      <input class="toggle-check strip-pause" type="checkbox" id="strip-pause" aria-label="{{ sp.pause | escape }}">
+      <input class="toggle-check strip-play" type="checkbox" id="strip-play" aria-label="{{ sp.play | escape }}">
+      <div class="marquee">
+        {%- for copy in (1..2) %}
+        <ul class="marquee-track{% if copy == 2 %} marquee-copy{% endif %}" role="list"{% if copy == 2 %} aria-hidden="true"{% endif %}>
+          {%- for n in sp.partners %}
+          <li>{% if n.logo != "" %}<img class="partner-logo" src="{{ n.logo | escape }}" alt="{% if copy == 1 %}{{ n.name | escape }}{% endif %}" width="{{ n.width }}" height="{{ n.height }}" loading="lazy">{% else %}{{ n.name | escape }}{% endif %}</li>
+          {%- endfor %}
+        </ul>
+        {%- endfor %}
+      </div>
+      <label class="toggle strip-toggle strip-toggle-pause" for="strip-pause" aria-hidden="true">{{ sp.pause | escape }}</label>
+      <label class="toggle strip-toggle strip-toggle-play" for="strip-play" aria-hidden="true">{{ sp.play | escape }}</label>
+    </div>
+  </section>
+
+  <section class="stands" aria-labelledby="stands-h">
+    <div class="wrap">
+      <div class="note">
+        <h2 class="note-label" id="stands-h">{{ c.stands.label | escape }}</h2>
+        <p class="note-lead">{{ c.stands.lead | escape }}</p>
+        <p class="note-notice-label">{{ c.stands.notice_label | escape }}</p>
+        {%- comment %} The device notice is required wording. If its line is ever missing from the content file, the fixed text below is shown instead. {% endcomment %}
+        <p class="note-text">{{ c.stands.fcc | default: "This device has not been authorized as required by the rules of the Federal Communications Commission. This device is not, and may not be, offered for sale or lease, or sold or leased, until authorization is obtained." | escape }}</p>
       </div>
     </div>
   </section>
@@ -306,10 +751,18 @@
 
 <footer class="site-footer on-dark">
   <div class="wrap footer-rows">
-    <p class="footer-company">{{ c.footer.company | escape }}{% if c.about.address.show %}<br>{{ c.about.address.text | escape }}{% endif %}</p>
+    <p class="footer-company">{{ c.footer.company | escape }}{% if c.footer.address.show %}<br>{{ c.footer.address.text | escape }}{% endif %}</p>
     <p>{{ c.footer.site_privacy | escape }}</p>
     <p>{{ c.footer.accessibility | escape }} <a href="mailto:{{ c.contact.email | escape }}">{{ c.contact.email | escape }}</a>.</p>
-    <p class="source" id="fn1"><span class="source-n">1. {{ c.footer.sources_label | escape }}:</span> <a href="{{ c.footer.source_url | escape }}">{{ c.footer.source_text | escape }}</a> {{ c.footer.cdc_note | escape }} <a class="source-back" href="#fnref1">{{ c.footer.source_back | escape }}</a></p>
+    <div class="sources">
+      <p class="source-n">{{ c.footer.sources_label | escape }}</p>
+      <ol class="source-list" role="list">
+        {%- for src in c.footer.sources %}
+        <li class="source" id="fn{{ forloop.index }}"><span class="source-num">{{ forloop.index }}.</span> <a href="{{ src.url | escape }}">{{ src.text | escape }}</a> <a class="source-back" href="#fnref{{ forloop.index }}">{{ c.footer.source_back | escape }}</a></li>
+        {%- endfor %}
+      </ol>
+      <p>{{ c.footer.cdc_note | escape }}</p>
+    </div>
     <p class="footer-updated">{{ c.footer.updated | escape }}</p>
   </div>
 </footer>

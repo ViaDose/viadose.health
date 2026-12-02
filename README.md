@@ -14,8 +14,8 @@ If a change does not appear, open this repository's **Actions** tab. A red run m
 valid, usually a missing quote, and the page does not update until it is fixed.
 
 A misspelled or deleted line name does not turn the run red. Usually it leaves a blank on the page, but some
-lines do more: a missing `show:` hides its whole block, and a quoted or misspelled `true` / `false` in the
-History rows changes a dot. The preview below catches a missing line, so run it before committing.
+lines do more: a missing `show:` hides its whole block. The preview below catches a missing line, so run it
+before committing.
 
 ## Preview on your computer (optional)
 
@@ -25,9 +25,12 @@ History rows changes a dot. The preview below catches a missing line, so run it 
 
 Then open http://localhost:8972.
 
-The example phone plays its four screens by itself. If your computer is set to reduce motion (Windows:
-Settings > Accessibility > Visual effects > Animation effects off), the phone stays still and shows a
-"Play animation" box instead. Visitors with that setting see the same.
+On a wide window (at least 1024 x 600) in a browser that supports scroll-driven animation (current Chrome,
+Edge and Safari), the page tells its story as you scroll: How it works, the design, Who it's for, the pilot,
+the milestones and the team pin in place and change as you go. Everywhere else (phones, tablets, older
+browsers) every section is a plain, stacked page with nothing hidden. The story plays even when a computer is
+set to reduce motion: nothing in it moves on its own, every change follows the visitor's own scrolling. (The
+supporters strip, which does move on its own, still stays still for those visitors, with a Play box.)
 
 ## What is where
 
@@ -35,10 +38,11 @@ Settings > Accessibility > Visual effects > Animation effects off), the phone st
 |---|---|
 | `_data/content.yaml` | All wording, picture paths and on/off switches |
 | `index.html`, `404.html` | Page layout (templates) |
-| `assets/site.css` | Styling, including the example phone's animation and its Pause / Play box |
-| `assets/img/` | Pictures |
-| `favicon.ico`, `icon-192.png`, `apple-touch-icon.png` | Site icons. `icon-192.png` is also the app icon on the example phone and in the example notification; it is set in `index.html`, not in the content file |
-| `tools/preview.py` | Builds the local preview into `_preview/` (never committed) |
+| `assets/site.css` | Styling: the page as everyone can read it, plus the supporters strip and its Pause / Play box |
+| `assets/story.css` | The scroll story. Filled in from the content file (it counts the stations, milestones, cards and people), so it changes by itself when a list grows or shrinks |
+| `assets/img/` | Pictures. The landing picture is `assets/img/hero.jpg` (its path is `hero > image` in the content file) |
+| `favicon.ico`, `icon-192.png`, `apple-touch-icon.png` | Site icons. `icon-192.png` is also the app icon in the drawn phones and notices; it is set in `index.html` and `assets/site.css`, not in the content file |
+| `tools/preview.py` | Builds the local preview into `_preview/` (never committed), including `assets/story.css` |
 | `CNAME` | Connects the site to its domain. Do not delete or rename it. |
 
 Do not rename this repository or make it private: the website would go offline.
