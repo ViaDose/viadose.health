@@ -221,6 +221,11 @@
   @media (min-width: 80em) and (max-height: 40em) {
     .hs .art { zoom: .7; }
   }
+  /* Step 4, as on phones: the sharing chain in place of the picture */
+  .art-chain { zoom: 1.35; }
+  @media (min-width: 80em) { .art-chain { zoom: 1.6; } }
+  @media (max-height: 46em) { .art-chain { zoom: 1.15; } }
+  @media (max-height: 40em) { .art-chain { zoom: 1; } }
 
   /* Company milestones: passed milestones gather on a short timeline above the current one. */
   .about-stations .st-content { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 16px; }
@@ -295,6 +300,19 @@
   @media (max-height: 46em) { .map-wrap { zoom: .72; } }
   @media (max-height: 43.5em) { .map-wrap { zoom: .67; } }
   @media (max-height: 40em) { .map-wrap { zoom: .58; } .who-steps { height: 20rem; } .wt h3 { font-size: 22px; } .wt p { font-size: 15px; } }
+  /* As on phones: the tall map, its signal flowing both ways, the alerts and replies, and the
+     party icons under the step. The older wide map stays in the page for the plain layout only. */
+  .map-wrap { display: none !important; }
+  .who-stage { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .who-steps { grid-column: 1; grid-row: 2; }
+  .map-ph { display: grid; place-items: center; grid-column: 2; grid-row: 2 / span 2; min-height: 0; }
+  .map-ph .mp { zoom: 1.3; }
+  .who-icons { grid-column: 1; grid-row: 3; align-self: end; }
+  .wi { font-size: .6875rem; }
+  .wi svg { width: 36px; height: 36px; padding: 7px; }
+  @media (max-height: 50em) { .map-ph .mp { zoom: 1.15; } }
+  @media (max-height: 46em) { .map-ph .mp { zoom: 1.02; } }
+  @media (max-height: 40em) { .map-ph .mp { zoom: .88; } }
   .map * { animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --who; animation-range: contain var(--a, 0%) contain var(--b, 100%); }
   .b-person { animation-name: w-person; }
   .b-care-disc { animation-name: w-care; }
@@ -462,6 +480,60 @@
 {%- endcapture %}
 
 {%- comment %} ======================================================================================
+     Shared by phones and big screens: How it works' sharing chain (step 4) and the tall map's build-up in
+     Who it's for, with the party icons. Each view adds its own sizes and placement.
+     ====================================================================================== {% endcomment %}
+{%- capture chain_css %}
+  /* step 4: the bottle, your phone, your daughter's phone, with the signal running between them */
+  .how-stations .station:nth-child(4) .art { display: none; }
+  .art-chain { position: relative; display: block; width: 343px; height: 285px; }
+  .ch-pulse { position: absolute; inset: 0; z-index: 3; overflow: visible; pointer-events: none; }
+  .ch-rip { fill: none; stroke: #14b8a6; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: ring-out 2.4s ease-out infinite; }
+  .ch-rip + .ch-rip { animation-delay: .8s; } .ch-rip + .ch-rip + .ch-rip { animation-delay: 1.6s; }
+  .ch-glow { fill: none; stroke: rgba(127, 224, 212, .5); stroke-width: 10; stroke-linecap: round; }
+  .ch-dots { fill: none; stroke: #14b8a6; stroke-width: 4.5; stroke-linecap: round; stroke-dasharray: 0 10; animation: dots-run 1.4s linear infinite; }
+  .ch-arrow { fill: none; stroke: #14b8a6; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .ch-ring { fill: none; stroke: #14b8a6; stroke-width: 2; opacity: .7; }
+  .ch-bottle { position: absolute; left: 0; top: 140px; width: 100px; height: 112px; }
+  .ch-ph { position: absolute; z-index: 2; }
+  .ch-ph .ph { zoom: .36; }
+  .ch-yours { left: 112px; top: 14px; } .ch-theirs { left: 246px; top: 0; }
+  .ch-theirs .ph { box-shadow: 0 0 0 7px #9ee6dd, 0 26px 46px -16px rgba(8, 4, 24, .5); }
+  .ch-toon { position: absolute; z-index: 2; }
+  .ch-elder { left: 116px; top: 172px; } .ch-kid { left: 250px; top: 158px; }
+  .ch-lab { position: absolute; z-index: 4; padding: 2px 8px; border-radius: 999px; background: #d9f5f1; color: #0e6f67; font-size: 11px; font-weight: 800; white-space: nowrap; translate: -50% 0; }
+  .ch-lab1 { left: 52px; top: 262px; } .ch-lab2 { left: 155px; top: 250px; } .ch-lab3 { left: 289px; top: 236px; }
+{%- endcapture %}
+{%- capture whomap_css %}
+  /* the map builds a step at a time; once a link is drawn its signal keeps flowing */
+  .map-ph .mp-care, .map-ph .mp-a, .map-ph .mp-sub, .map-ph .mp-b, .map-ph .mp-sat, .map-ph .mp-ring, .map-ph .mp-payer {
+    animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --who; animation-range: contain var(--a, 0%) contain var(--b, 100%); }
+  .map-ph .mp-care { animation-name: mp-care; }
+  .map-ph .mp-a { --a: 18%; --b: 26%; animation-name: fade-in; }
+  /* the signal keeps flowing once a link is drawn: a scroll-driven fade in, then the dots run on their own */
+  .map-ph .mp-d2, .map-ph .mp-d4, .map-ph .mp-back { animation-name: fade-in, dots-run; animation-duration: auto, 1.6s; animation-timing-function: linear, linear; animation-iteration-count: 1, infinite;
+    animation-fill-mode: both, none; animation-timeline: --who, auto; animation-range: contain var(--a) contain var(--b), normal; }
+  .map-ph .mp-back { animation-name: fade-in, back-run; animation-duration: auto, 2.2s; }
+  .map-ph .mp-d2, .map-ph .mp-back.mp-ba { --a: 18%; --b: 24%; }
+  .map-ph .mp-d4, .map-ph .mp-back { --a: 58%; --b: 64%; }
+  .map-ph .mp-reply { opacity: 0; animation-name: fade-in; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --who; animation-range: contain 64% contain 68%; }
+  .map-ph .mp-r1 { animation-range: contain 24% contain 28%; }
+  .map-ph .mp-sub { animation-name: pop-in; }
+  .map-ph .mp-sub1 { --a: 40%; --b: 50%; } .map-ph .mp-sub2 { --a: 42%; --b: 52%; } .map-ph .mp-sub3 { --a: 44%; --b: 54%; } .map-ph .mp-sub4 { --a: 46%; --b: 56%; }
+  .map-ph .mp-b { --a: 58%; --b: 66%; animation-name: fade-in; }
+  .map-ph .mp-sat { animation-name: pop-in; }
+  .map-ph .mp-n1 { --a: 58%; --b: 68%; } .map-ph .mp-n2 { --a: 60%; --b: 70%; } .map-ph .mp-n3 { --a: 62%; --b: 72%; } .map-ph .mp-k1 { --a: 62%; --b: 72%; } .map-ph .mp-k2 { --a: 64%; --b: 74%; }
+  .map-ph .mp-ring { --a: 78%; --b: 88%; animation-name: pop-in; }
+  .map-ph .mp-payer { animation-name: pop-in; }
+  .map-ph .mp-p1 { --a: 80%; --b: 90%; } .map-ph .mp-p2 { --a: 82%; --b: 92%; }
+  .who-icons { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding-top: .375rem; border-top: 1px solid var(--line); }
+  .wi { display: grid; justify-items: center; gap: 2px; color: #b3afa5; font-size: .5625rem; font-weight: 700; line-height: 1.1; text-align: center;
+    animation-name: wi-on; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --who; animation-range: contain var(--a) contain var(--b); }
+  .wi svg { width: 28px; height: 28px; padding: 5px; border-radius: 50%; background: #efece5; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .wi1 { --a: 0%; --b: 4%; } .wi2 { --a: 18%; --b: 24%; } .wi3 { --a: 38%; --b: 44%; } .wi4 { --a: 58%; --b: 64%; } .wi5 { --a: 60%; --b: 66%; } .wi6 { --a: 78%; --b: 84%; }
+{%- endcapture %}
+
+{%- comment %} ======================================================================================
      The tall map (phones, and the finale on any screen). Drawn on a 343 x 404 grid.
      ====================================================================================== {% endcomment %}
 {%- capture mp_css %}
@@ -534,7 +606,8 @@
   .fin-scene { position: relative; flex: 1; min-height: 0; }
   .fin-scene .ls-view { position: absolute; top: 0; bottom: 0; left: 0; width: auto; }
   .fin-scene .ls-phone { right: 0; bottom: 4%; zoom: .5; }
-  .fin-scene * { animation-iteration-count: infinite; }
+  /* on a loop: as specific as the scene's own rules (.ls .ls-cam etc.), and later, so it wins */
+  .finale .fin-scene * { animation-iteration-count: infinite; }
   /* the map, its signal and alerts running */
   .fin-map { flex: 1; min-height: 0; display: grid; place-items: center; }
   .fin-map .mp { zoom: .74; }
@@ -563,9 +636,13 @@
   .site-header { position: sticky; top: 0; height: var(--hdr); }
   .header-row { flex-wrap: nowrap; gap: .375rem; height: 100%; padding-block: 0; }
   .lockup { min-height: 0; } .lockup img { width: 28px; height: 28px; } .wordmark { display: none; }
-  .site-nav { order: 0; flex: 1 1 auto; margin: 0; padding: 0; overflow-x: auto; }
+  /* the links take what room is left and scroll sideways (min-width: 0 lets them shrink below their full width),
+     fading at the right edge so it reads as more to come */
+  .site-nav { order: 0; flex: 1 1 0; min-width: 0; margin: 0; padding: 0; overflow-x: auto;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 1.5rem), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 1.5rem), transparent); }
+  .site-nav ul { padding-right: 1.25rem; }
   .site-nav a { min-height: 2.25rem; padding: 0 .5rem; font-size: .8125rem; }
-  .header-cta { flex: none; margin-left: 0; padding: .4rem .75rem; font-size: .75rem; }
+  .header-cta { flex: none; min-height: 2.25rem; margin-left: 0; padding: 0 .875rem; font-size: .75rem; white-space: nowrap; }
   .nav-progress { display: block; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, var(--amber), var(--purple-600)); transform-origin: left;
     animation-name: grow-x; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: scroll(root); }
   .side-nav { display: none; }
@@ -611,24 +688,7 @@
   .hs .b-chip { position: absolute; left: 14px; top: 14px; margin: 0; }
   .corner-phone { display: block; position: absolute; z-index: 6; left: 14px; top: 14px; transform: scale(.68); transform-origin: top left; }
   .corner-phone .ph-banner { animation-name: banner-in; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --how; }
-  .how-stations .station:nth-child(4) .art { display: none; }
-  .art-chain { order: 1; position: relative; display: block; flex: none; align-self: center; width: 343px; height: 285px; zoom: .92; }
-  .ch-pulse { position: absolute; inset: 0; z-index: 3; overflow: visible; pointer-events: none; }
-  .ch-rip { fill: none; stroke: #14b8a6; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: ring-out 2.4s ease-out infinite; }
-  .ch-rip + .ch-rip { animation-delay: .8s; } .ch-rip + .ch-rip + .ch-rip { animation-delay: 1.6s; }
-  .ch-glow { fill: none; stroke: rgba(127, 224, 212, .5); stroke-width: 10; stroke-linecap: round; }
-  .ch-dots { fill: none; stroke: #14b8a6; stroke-width: 4.5; stroke-linecap: round; stroke-dasharray: 0 10; animation: dots-run 1.4s linear infinite; }
-  .ch-arrow { fill: none; stroke: #14b8a6; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-  .ch-ring { fill: none; stroke: #14b8a6; stroke-width: 2; opacity: .7; }
-  .ch-bottle { position: absolute; left: 0; top: 140px; width: 100px; height: 112px; }
-  .ch-ph { position: absolute; z-index: 2; }
-  .ch-ph .ph { zoom: .36; }
-  .ch-yours { left: 112px; top: 14px; } .ch-theirs { left: 246px; top: 0; }
-  .ch-theirs .ph { box-shadow: 0 0 0 7px #9ee6dd, 0 26px 46px -16px rgba(8, 4, 24, .5); }
-  .ch-toon { position: absolute; z-index: 2; }
-  .ch-elder { left: 116px; top: 172px; } .ch-kid { left: 250px; top: 158px; }
-  .ch-lab { position: absolute; z-index: 4; padding: 2px 8px; border-radius: 999px; background: #d9f5f1; color: #0e6f67; font-size: 11px; font-weight: 800; white-space: nowrap; translate: -50% 0; }
-  .ch-lab1 { left: 52px; top: 262px; } .ch-lab2 { left: 155px; top: 250px; } .ch-lab3 { left: 289px; top: 236px; }
+  .art-chain { order: 1; flex: none; align-self: center; zoom: .92; }
   .how-stations .st-timeline { order: 2; display: block; position: static; height: auto; padding-top: .375rem; border-top: 1px solid var(--line); overflow: visible; -webkit-mask-image: none; mask-image: none; }
   .how-stations .st-timeline::before, .how-stations .st-marker, .how-stations .st-dot { display: none; }
   .st-agenda-h { display: block; margin-bottom: .125rem; font-size: .625rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
@@ -688,31 +748,6 @@
   .wt:nth-child(3) { --a: 36%; --b: 60%; animation-name: st-mid; }
   .wt:nth-child(4) { --a: 56%; --b: 80%; animation-name: st-mid; }
   .wt:nth-child(5) { --a: 76%; --b: 100%; animation-name: st-last; }
-  .map-ph .mp-care, .map-ph .mp-a, .map-ph .mp-sub, .map-ph .mp-b, .map-ph .mp-sat, .map-ph .mp-ring, .map-ph .mp-payer {
-    animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --who; animation-range: contain var(--a, 0%) contain var(--b, 100%); }
-  .map-ph .mp-care { animation-name: mp-care; }
-  .map-ph .mp-a { --a: 18%; --b: 26%; animation-name: fade-in; }
-  /* the signal keeps flowing once a link is drawn: a scroll-driven fade in, then the dots run on their own */
-  .map-ph .mp-d2, .map-ph .mp-d4, .map-ph .mp-back { animation-name: fade-in, dots-run; animation-duration: auto, 1.6s; animation-timing-function: linear, linear; animation-iteration-count: 1, infinite;
-    animation-fill-mode: both, none; animation-timeline: --who, auto; animation-range: contain var(--a) contain var(--b), normal; }
-  .map-ph .mp-back { animation-name: fade-in, back-run; animation-duration: auto, 2.2s; }
-  .map-ph .mp-d2, .map-ph .mp-back.mp-ba { --a: 18%; --b: 24%; }
-  .map-ph .mp-d4, .map-ph .mp-back { --a: 58%; --b: 64%; }
-  .map-ph .mp-reply { opacity: 0; animation-name: fade-in; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --who; animation-range: contain 64% contain 68%; }
-  .map-ph .mp-r1 { animation-range: contain 24% contain 28%; }
-  .map-ph .mp-sub { animation-name: pop-in; }
-  .map-ph .mp-sub1 { --a: 40%; --b: 50%; } .map-ph .mp-sub2 { --a: 42%; --b: 52%; } .map-ph .mp-sub3 { --a: 44%; --b: 54%; } .map-ph .mp-sub4 { --a: 46%; --b: 56%; }
-  .map-ph .mp-b { --a: 58%; --b: 66%; animation-name: fade-in; }
-  .map-ph .mp-sat { animation-name: pop-in; }
-  .map-ph .mp-n1 { --a: 58%; --b: 68%; } .map-ph .mp-n2 { --a: 60%; --b: 70%; } .map-ph .mp-n3 { --a: 62%; --b: 72%; } .map-ph .mp-k1 { --a: 62%; --b: 72%; } .map-ph .mp-k2 { --a: 64%; --b: 74%; }
-  .map-ph .mp-ring { --a: 78%; --b: 88%; animation-name: pop-in; }
-  .map-ph .mp-payer { animation-name: pop-in; }
-  .map-ph .mp-p1 { --a: 80%; --b: 90%; } .map-ph .mp-p2 { --a: 82%; --b: 92%; }
-  .who-icons { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding-top: .375rem; border-top: 1px solid var(--line); }
-  .wi { display: grid; justify-items: center; gap: 2px; color: #b3afa5; font-size: .5625rem; font-weight: 700; line-height: 1.1; text-align: center;
-    animation-name: wi-on; animation-timing-function: linear; animation-fill-mode: both; animation-duration: auto; animation-timeline: --who; animation-range: contain var(--a) contain var(--b); }
-  .wi svg { width: 28px; height: 28px; padding: 5px; border-radius: 50%; background: #efece5; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .wi1 { --a: 0%; --b: 4%; } .wi2 { --a: 18%; --b: 24%; } .wi3 { --a: 38%; --b: 44%; } .wi4 { --a: 58%; --b: 64%; } .wi5 { --a: 60%; --b: 66%; } .wi6 { --a: 78%; --b: 84%; }
 
   /* ---------- The pilot: one card. The problem and the detail cards scroll up through its middle, fading at the
      edges (as in Privacy); below, the proposal turns a page per card, and each page also scrolls by touch ---------- */
@@ -870,6 +905,8 @@
   }
 
 {{ mp_css }}
+{{ chain_css }}
+{{ whomap_css }}
 {{ finale_css }}
 
   /* ---------- Generated from the content file: how long each phone station pins, and when each item shows ---------- */
@@ -950,6 +987,8 @@
       --step: 38svh;
 {{ story }}
 {{ mp_css }}
+{{ chain_css }}
+{{ whomap_css }}
 {{ finale_css }}
     }
   }
