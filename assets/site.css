@@ -270,9 +270,9 @@ a:hover { color: var(--purple-600-hover); }
 .status-dot { flex: none; width: .5rem; height: .5rem; border-radius: 50%; background: var(--purple-600); }
 
 /* ---------- The landing scene ----------
-   Layers rendered on one 1040 x 1388 canvas (assets/img/land/; how to re-render them is in the work
-   folder, animation/v4-layers). The picture takes 70% of the figure and the phone overlaps its right
-   side. These resting styles are the scene's last frame; the 16-second run is below. */
+   Layers rendered on one 1040 x 1388 canvas (assets/img/land/). The picture takes 70% of the figure
+   and the phone overlaps its right side. These resting styles are the scene's last frame; the
+   16-second run is below. */
 .land-fig { display: grid; justify-items: center; gap: .75rem; }
 .land-art { position: relative; width: min(100%, 34rem); }
 .ls-view { position: relative; width: 70%; aspect-ratio: 1040 / 1560; }
@@ -303,10 +303,9 @@ a:hover { color: var(--purple-600-hover); }
 @media (min-width: 64em) { .ls-phone { zoom: .8; } }
 @media (min-width: 80em) { .ls-phone { zoom: 1; } }
 
-/* The run, for every visitor (Ammar's call): the puck appears close up and the view pulls back, the
-   bottle lowers onto it, the scene moves aside for the phone, the cap twists off and flies away, the
-   bottle hops and one pill leaves (first alert), then two more (second alert), and a tap opens the
-   history. Every part shares the same 16 s clock, so the keyframe percentages line up
+/* The run, for every visitor: the puck comes down and the view pulls back, the bottle seats on it,
+   the scene moves aside for the phone, the cap turns off and is flung away, the stack hops and one
+   pill leaves (first alert), then two more (second alert), and a tap opens the history. Every part shares the same 16 s clock, so the keyframe percentages line up
    (1 s = 6.25%). */
 .ls .ls-cam { animation: ls-zoom 16s ease-in-out both; }
 .ls .ls-puck { animation: ls-puck 16s ease-in-out both; }
@@ -767,7 +766,7 @@ a:hover { color: var(--purple-600-hover); }
   color: var(--violet-800);
   white-space: nowrap;
 }
-/* The strip scrolls for everyone (Ammar's call, 2026-12-02); it still pauses while hovered. */
+/* The strip scrolls for everyone; it pauses while hovered. */
 .marquee {
   justify-content: flex-start;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
